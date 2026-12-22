@@ -462,6 +462,7 @@
         
         <div class="side-label">library</div>
         <button class="nav-item" data-view="books">📖 our books</button>
+          <button class="nav-item" data-view="music">🎧 our music</button>
 
         <div class="side-label">your folders</div>
         <div id="folderList" class="folder-list"></div>
@@ -568,6 +569,18 @@
           <div id="bookGrid" class="note-grid"></div>
         </div>
 
+        <!-- SHARED MUSIC PAGE -->
+        <div id="musicPage" class="hidden">
+          <div class="section-head"><div><h2>our little soundtrack ♡</h2><p>songs that remind us of each other.</p></div><button class="btn btn-primary btn-small hidden" id="newSongButton">＋ add a song</button></div>
+          <section id="songEditor" class="editor hidden"><h2 style="margin-bottom:4px">add to our soundtrack ♡</h2><p class="subtitle">share a song and leave a little dedication.</p>
+            <form id="songForm">
+              <label for="songTitle">song title</label><input id="songTitle" class="field" maxlength="150" required placeholder="song name">
+              <label for="songArtist">artist</label><input id="songArtist" class="field" maxlength="120" required placeholder="artist name">
+              <label for="songLink">song link</label><input id="songLink" class="field" type="url" required placeholder="Spotify, YouTube, or Apple Music link">
+              <label for="songDedication">dedication (optional)</label><textarea id="songDedication" class="field" maxlength="500" placeholder="this song reminds me of..."></textarea>
+              <div class="editor-actions"><button class="btn btn-primary" type="submit" id="saveSongButton">add song ♡</button><button class="btn btn-light" type="button" id="cancelSongButton">cancel</button></div>
+            </form></section><div id="songGrid" class="note-grid"></div></div>
+
       </main>
     </div>
 
@@ -615,6 +628,7 @@
     const NOTES_CACHE = "notes_local_notes_v2";
     const FOLDERS_CACHE = "notes_local_folders_v2";
     const BOOKS_CACHE = "notes_local_books_v1";
+    const SONGS_CACHE = "notes_local_songs_v1";
 
     const SAMPLE_NOTES = [];
     const DEFAULT_FOLDERS = [
@@ -631,12 +645,14 @@
       notes: readCache(NOTES_CACHE, SAMPLE_NOTES),
       folders: readCache(FOLDERS_CACHE, DEFAULT_FOLDERS),
       books: readCache(BOOKS_CACHE, []),
+      songs: readCache(SONGS_CACHE, []),
       editingId: null,
       selectedPhoto: null,
       selectedPhotoUrl: null,
       unsubscribeNotes: null,
       unsubscribeFolders: null,
       unsubscribeBooks: null,
+      unsubscribeSongs: null,
       cloudNotesReady: false,
       cloudFoldersReady: false,
       cloudBooksReady: false,
@@ -661,6 +677,7 @@
         localStorage.setItem(NOTES_CACHE, JSON.stringify(state.notes));
         localStorage.setItem(FOLDERS_CACHE, JSON.stringify(state.folders));
         localStorage.setItem(BOOKS_CACHE, JSON.stringify(state.books));
+        localStorage.setItem(SONGS_CACHE, JSON.stringify(state.songs));
       } catch (error) {
         console.warn("Could not save local cache:", error);
       }
@@ -706,21 +723,13 @@
     }
 
     function updatePageVisibility() {
-      if (state.view === "books") {
-        $("notesPage").classList.add("hidden");
-        $("booksPage").classList.remove("hidden");
-        $("newBookButton").classList.toggle("hidden", !canEdit());
-        renderBooks();
-      } else {
-        $("notesPage").classList.remove("hidden");
-        $("booksPage").classList.add("hidden");
-        renderFolders();
-        renderNotes();
-      }
-      
-      document.querySelectorAll("[data-view]").forEach(button => {
-        button.classList.toggle("active", button.dataset.view === state.view && state.view !== "folder");
-      });
+      $("notesPage").classList.toggle("hidden", state.view === "books" || state.view === "music");
+      $("booksPage").classList.toggle("hidden", state.view !== "books");
+      $("musicPage").classList.toggle("hidden", state.view !== "music");
+      if (state.view === "books") { $("newBookButton").classList.toggle("hidden", !canEdit()); renderBooks(); }
+      else if (state.view === "music") { $("newSongButton").classList.toggle("hidden", !canEdit()); renderSongs(); }
+      else { renderFolders(); renderNotes(); }
+      document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === state.view && state.view !== "folder"));
     }
 
     function openApp({ user = null, guest = false }) {
@@ -744,10 +753,12 @@
       if (state.unsubscribeNotes) state.unsubscribeNotes();
       if (state.unsubscribeFolders) state.unsubscribeFolders();
       if (state.unsubscribeBooks) state.unsubscribeBooks();
+      if (state.unsubscribeSongs) state.unsubscribeSongs();
 
       state.unsubscribeNotes = null;
       state.unsubscribeFolders = null;
       state.unsubscribeBooks = null;
+      state.unsubscribeSongs = null;
       
       state.user = null;
       state.guest = false;
@@ -786,6 +797,7 @@
       if (state.unsubscribeNotes) state.unsubscribeNotes();
       if (state.unsubscribeFolders) state.unsubscribeFolders();
       if (state.unsubscribeBooks) state.unsubscribeBooks();
+      if (state.unsubscribeSongs) state.unsubscribeSongs();
 
       state.cloudNotesReady = false;
       state.cloudFoldersReady = false;
@@ -838,8 +850,17 @@
         }
       );
       
+      state.unsubscribeSongs = onSnapshot(
+        collection(db, "songs"),
+        snapshot => {
+          state.songs = snapshot.docs.map(item => ({ id: item.id, ...item.data(), createdAt: item.data().createdAt?.toMillis?.() || Date.now() }));
+          saveCache();
+          if (state.view === "music") renderSongs();
+        },
+        error => { console.error("Songs sync error:", error); if (state.view === "music") renderSongs(); }
+      );
+
       state.unsubscribeBooks = onSnapshot(
-        collection(db, "books"),
         snapshot => {
           state.books = snapshot.docs.map(item => ({
             id: item.id, ...item.data(),
@@ -1250,6 +1271,45 @@
       }
     }
 
+    // SHARED MUSIC CORNER
+    function safeSongLink(value) {
+      try {
+        const url = new URL(value);
+        const host = url.hostname.toLowerCase().replace(/^www\\./, "");
+        const allowed = ["spotify.com", "youtube.com", "youtu.be", "music.apple.com"];
+        return url.protocol === "https:" && allowed.some(domain => host === domain || host.endsWith("." + domain)) ? url.href : "";
+      } catch { return ""; }
+    }
+
+    function renderSongs() {
+      const grid = $("songGrid"); if (!grid) return;
+      const songs = [...state.songs].sort((a,b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      grid.innerHTML = "";
+      if (!songs.length) { const empty=document.createElement("div"); empty.className="empty"; empty.innerHTML='<div style="font-size:30px;margin-bottom:8px">🎧</div><strong>our soundtrack starts here</strong><p style="margin:8px 0 0;font-size:13px">add the first song that reminds you of us.</p>'; grid.appendChild(empty); return; }
+      songs.forEach(song => {
+        const card=document.createElement("article"); card.className="note-card";
+        const link=safeSongLink(song.link);
+        card.innerHTML='<div style="font-size:25px;margin-bottom:8px">♫</div><h3>'+escapeHTML(song.title || "untitled song")+'</h3><p class="subtitle" style="margin-bottom:8px">'+escapeHTML(song.artist || "unknown artist")+'</p><div class="note-preview">'+escapeHTML(song.dedication || "a little song for us ♡")+'</div><div class="note-meta">'+escapeHTML(formatDate(song.createdAt))+'</div><div class="card-actions">'+(link ? '<a class="btn btn-light btn-small" style="text-decoration:none" href="'+escapeHTML(link)+'" target="_blank" rel="noopener noreferrer">listen ♡</a>' : "")+(canEdit() ? '<button class="btn btn-danger btn-small" data-action="delete-song">remove</button>' : "")+'</div>';
+        card.querySelector('[data-action="delete-song"]')?.addEventListener("click", () => deleteSong(song)); grid.appendChild(card);
+      });
+    }
+
+    $("newSongButton").addEventListener("click", () => { $("songEditor").classList.remove("hidden"); $("songTitle").focus({preventScroll:true}); });
+    $("cancelSongButton").addEventListener("click", () => { $("songEditor").classList.add("hidden"); $("songForm").reset(); });
+    $("songForm").addEventListener("submit", async event => {
+      event.preventDefault(); if (!canEdit()) return;
+      const title=$("songTitle").value.trim(), artist=$("songArtist").value.trim(), link=safeSongLink($("songLink").value.trim()), dedication=$("songDedication").value.trim();
+      if (!title || !artist || !link) { toast("Add a title, artist, and valid music link."); return; }
+      const button=$("saveSongButton"); button.disabled=true; button.textContent="adding…";
+      try { await addDoc(collection(db,"songs"),{title,artist,link,dedication,createdAt:serverTimestamp()}); toast("Added to our soundtrack ♡"); $("cancelSongButton").click(); }
+      catch(error) { console.error("Could not add song:",error); toast("Couldn\'t add song. Check your connection."); }
+      finally { button.disabled=false; button.textContent="add song ♡"; }
+    });
+    async function deleteSong(song) {
+      if (!canEdit() || !confirm("Remove this song from our soundtrack?")) return;
+      try { await deleteDoc(doc(db,"songs",song.id)); toast("Song removed ♡"); }
+      catch(error) { console.error("Could not remove song:",error); toast("Couldn\'t remove song."); }
+    }
     // ==========================================================
     // TIME TOGETHER
     // ==========================================================
@@ -1271,7 +1331,8 @@
     $("refreshButton").addEventListener("click", () => { 
       renderFolders(); 
       renderNotes(); 
-      renderBooks(); 
+      renderBooks();
+      renderSongs();
       toast("Refreshed ♡"); 
     });
     
