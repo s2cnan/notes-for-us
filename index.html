@@ -486,7 +486,7 @@
           </section>
 
           <div id="statusNotice" class="notice">
-            Loading your notes…
+            Loading…
           </div>
 
           <section id="editor" class="editor hidden">
@@ -791,7 +791,7 @@
       state.cloudNotesReady = false;
       state.cloudFoldersReady = false;
       state.cloudBooksReady = false;
-      setNotice("Connecting to your shared space…");
+      setNotice("Loading…");
 
       state.unsubscribeNotes = onSnapshot(
         collection(db, "notes"),
@@ -862,11 +862,11 @@
 
     function updateStatus() {
       if (state.cloudNotesReady && state.cloudFoldersReady) {
-        setNotice("Your notes are synced with Firebase ♡");
+        setNotice("All caught up ♡");
       } else if (state.cloudNotesError || state.cloudFoldersError) {
-        setNotice("Firebase sync is unavailable. Your cached notes may still be visible.");
+        setNotice("Offline — showing saved notes.");
       } else {
-        setNotice("Syncing your notes…");
+        setNotice("Syncing…");
       }
     }
 
@@ -903,7 +903,7 @@
         toast("folder created ♡");
       } catch (error) {
         console.error(error); 
-        toast("could not create folder. check Firebase permissions.");
+        toast("Couldn't create folder. Try again.");
       }
     });
     
@@ -1050,7 +1050,7 @@
       if (!file) return;
       
       if (!file.type.startsWith("image/") || file.size > 2 * 1024 * 1024) { 
-        toast("please choose an image smaller than 2 MB."); 
+        toast("Choose an image under 2 MB."); 
         $("notePhoto").value = ""; 
         return; 
       }
@@ -1070,7 +1070,7 @@
       
       const title = $("noteTitle").value.trim();
       const body = $("noteBody").value.trim();
-      if (!title || !body) { toast("please add a title and your note."); return; }
+      if (!title || !body) { toast("Add a title and note."); return; }
 
       const saveButton = $("saveNoteButton"); 
       saveButton.disabled = true; 
@@ -1088,16 +1088,16 @@
         
         if (state.editingId) { 
           await updateDoc(doc(db, "notes", state.editingId), data); 
-          toast("your note has been updated ♡"); 
+          toast("Updated ♡"); 
         } else { 
           await addDoc(collection(db, "notes"), { ...data, createdAt: serverTimestamp() }); 
-          toast("your note has been saved ♡"); 
+          toast("Saved ♡"); 
         }
         
         $("cancelEditorButton").click();
       } catch (error) { 
         console.error(error); 
-        toast("could not save. check your connection."); 
+        toast("Couldn't save. Check your connection."); 
       } finally { 
         saveButton.disabled = false; 
         saveButton.textContent = state.editingId ? "save changes ♡" : "save note ♡"; 
@@ -1110,7 +1110,7 @@
         await updateDoc(doc(db, "notes", note.id), { favorite: !note.favorite, updatedAt: serverTimestamp() }); 
       } catch (error) { 
         console.error(error); 
-        toast("could not update favorite."); 
+        toast("Couldn't update favorite."); 
       }
     }
 
@@ -1186,7 +1186,7 @@
       if (!file) return;
       
       if (!file.type.startsWith("image/") || file.size > 2 * 1024 * 1024) { 
-        toast("please choose a cover image smaller than 2 MB."); 
+        toast("Choose a cover image under 2 MB."); 
         $("bookCover").value = ""; 
         return; 
       }
@@ -1209,7 +1209,7 @@
       const link = $("bookLink").value.trim();
       
       if (!title || !synopsis) { 
-        toast("please add a title and synopsis."); 
+        toast("Add a title and synopsis."); 
         return; 
       }
 
@@ -1227,11 +1227,11 @@
           updatedAt: serverTimestamp() 
         });
         
-        toast("your book has been published ♡"); 
+        toast("Published ♡"); 
         $("cancelBookButton").click();
       } catch (error) { 
         console.error(error); 
-        toast("could not publish. check connections."); 
+        toast("Couldn't publish. Check your connection."); 
       } finally { 
         saveBtn.disabled = false; 
         saveBtn.textContent = "publish book ♡"; 
@@ -1282,7 +1282,7 @@
       renderFolders(); 
       renderNotes(); 
       renderBooks(); 
-      toast("your page has been refreshed ♡"); 
+      toast("Refreshed ♡"); 
     });
     
     updateAnniversary(); 
