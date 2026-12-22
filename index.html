@@ -419,17 +419,14 @@
       <p class="subtitle">a little home for our thoughts, memories, and words we want to keep.</p>
 
       <form id="loginForm">
-        <input class="field" id="username" type="email" autocomplete="email"
-          placeholder="your email address" required>
-        <input class="field" id="password" type="password" autocomplete="current-password"
-          minlength="6" placeholder="your password (6+ characters)" required>
+        <input class="field" id="username" autocomplete="username"
+          placeholder="your username" required>
+        <input class="field" id="password" type="password"
+          autocomplete="current-password" placeholder="your password" required>
         <p id="loginError" class="login-error"></p>
-        <button class="btn btn-primary btn-block" type="submit">log in ♡</button>
+        <button class="btn btn-primary btn-block" type="submit">open our space ♡</button>
       </form>
 
-      <button class="btn btn-light btn-block" id="createAccountButton" type="button">
-        create an account
-      </button>
       <button class="btn btn-light btn-block" id="guestButton" type="button">
         continue as a guest
       </button>
@@ -465,7 +462,6 @@
         
         <div class="side-label">library</div>
         <button class="nav-item" data-view="books">📖 our books</button>
-          <button class="nav-item" data-view="music">🎧 our music</button>
 
         <div class="side-label">your folders</div>
         <div id="folderList" class="folder-list"></div>
@@ -572,18 +568,6 @@
           <div id="bookGrid" class="note-grid"></div>
         </div>
 
-        <!-- SHARED MUSIC PAGE -->
-        <div id="musicPage" class="hidden">
-          <div class="section-head"><div><h2>our little soundtrack ♡</h2><p>songs that remind us of each other.</p></div><button class="btn btn-primary btn-small hidden" id="newSongButton">＋ add a song</button></div>
-          <section id="songEditor" class="editor hidden"><h2 style="margin-bottom:4px">add to our soundtrack ♡</h2><p class="subtitle">share a song and leave a little dedication.</p>
-            <form id="songForm">
-              <label for="songTitle">song title</label><input id="songTitle" class="field" maxlength="150" required placeholder="song name">
-              <label for="songArtist">artist</label><input id="songArtist" class="field" maxlength="120" required placeholder="artist name">
-              <label for="songLink">song link</label><input id="songLink" class="field" type="url" required placeholder="Spotify, YouTube, or Apple Music link">
-              <label for="songDedication">dedication (optional)</label><textarea id="songDedication" class="field" maxlength="500" placeholder="this song reminds me of..."></textarea>
-              <div class="editor-actions"><button class="btn btn-primary" type="submit" id="saveSongButton">add song ♡</button><button class="btn btn-light" type="button" id="cancelSongButton">cancel</button></div>
-            </form></section><div id="songGrid" class="note-grid"></div></div>
-
       </main>
     </div>
 
@@ -600,9 +584,6 @@
       getFirestore, collection, doc, addDoc, updateDoc,
       deleteDoc, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-    import {
-      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, signOut
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCoLVIagQV2nAoAqayU8UrkGGfWy7pQJbI",
@@ -616,7 +597,6 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const auth = getAuth(app);
 
     isSupported()
       .then(supported => {
@@ -627,10 +607,14 @@
     // Relationship start date: May 19, 2025 (local time).
     const RELATIONSHIP_START = new Date(2025, 4, 19, 0, 0, 0);
 
+    const DEMO_USERS = {
+      ronan: "Admin123",
+      rhy: "Admin123"
+    };
+
     const NOTES_CACHE = "notes_local_notes_v2";
     const FOLDERS_CACHE = "notes_local_folders_v2";
     const BOOKS_CACHE = "notes_local_books_v1";
-    const SONGS_CACHE = "notes_local_songs_v1";
 
     const SAMPLE_NOTES = [];
     const DEFAULT_FOLDERS = [
@@ -647,14 +631,12 @@
       notes: readCache(NOTES_CACHE, SAMPLE_NOTES),
       folders: readCache(FOLDERS_CACHE, DEFAULT_FOLDERS),
       books: readCache(BOOKS_CACHE, []),
-      songs: readCache(SONGS_CACHE, []),
       editingId: null,
       selectedPhoto: null,
       selectedPhotoUrl: null,
       unsubscribeNotes: null,
       unsubscribeFolders: null,
       unsubscribeBooks: null,
-      unsubscribeSongs: null,
       cloudNotesReady: false,
       cloudFoldersReady: false,
       cloudBooksReady: false,
@@ -679,7 +661,6 @@
         localStorage.setItem(NOTES_CACHE, JSON.stringify(state.notes));
         localStorage.setItem(FOLDERS_CACHE, JSON.stringify(state.folders));
         localStorage.setItem(BOOKS_CACHE, JSON.stringify(state.books));
-        localStorage.setItem(SONGS_CACHE, JSON.stringify(state.songs));
       } catch (error) {
         console.warn("Could not save local cache:", error);
       }
@@ -725,13 +706,21 @@
     }
 
     function updatePageVisibility() {
-      $("notesPage").classList.toggle("hidden", state.view === "books" || state.view === "music");
-      $("booksPage").classList.toggle("hidden", state.view !== "books");
-      $("musicPage").classList.toggle("hidden", state.view !== "music");
-      if (state.view === "books") { $("newBookButton").classList.toggle("hidden", !canEdit()); renderBooks(); }
-      else if (state.view === "music") { $("newSongButton").classList.toggle("hidden", !canEdit()); renderSongs(); }
-      else { renderFolders(); renderNotes(); }
-      document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === state.view && state.view !== "folder"));
+      if (state.view === "books") {
+        $("notesPage").classList.add("hidden");
+        $("booksPage").classList.remove("hidden");
+        $("newBookButton").classList.toggle("hidden", !canEdit());
+        renderBooks();
+      } else {
+        $("notesPage").classList.remove("hidden");
+        $("booksPage").classList.add("hidden");
+        renderFolders();
+        renderNotes();
+      }
+      
+      document.querySelectorAll("[data-view]").forEach(button => {
+        button.classList.toggle("active", button.dataset.view === state.view && state.view !== "folder");
+      });
     }
 
     function openApp({ user = null, guest = false }) {
@@ -748,21 +737,18 @@
       $("addFolderButton").classList.toggle("hidden", !canEdit());
 
       updatePageVisibility();
-      if (!guest) startCloudListeners();
+      startCloudListeners();
     }
 
     function closeApp() {
       if (state.unsubscribeNotes) state.unsubscribeNotes();
       if (state.unsubscribeFolders) state.unsubscribeFolders();
       if (state.unsubscribeBooks) state.unsubscribeBooks();
-      if (state.unsubscribeSongs) state.unsubscribeSongs();
 
       state.unsubscribeNotes = null;
       state.unsubscribeFolders = null;
       state.unsubscribeBooks = null;
-      state.unsubscribeSongs = null;
       
-      if (auth.currentUser) signOut(auth).catch(error => console.warn("Sign-out failed:", error));
       state.user = null;
       state.guest = false;
       state.view = "all";
@@ -778,76 +764,28 @@
       $("loginError").textContent = "";
     }
 
-    $("loginForm").addEventListener("submit", async event => {
+    $("loginForm").addEventListener("submit", event => {
       event.preventDefault();
-      const email = $("username").value.trim().toLowerCase();
+      
+      const username = $("username").value.trim();
       const password = $("password").value;
-      const button = $("loginForm").querySelector('button[type="submit"]');
-      button.disabled = true;
-      $("loginError").textContent = "";
-      try {
-        const credential = await signInWithEmailAndPassword(auth, email, password);
-        if (!credential.user.emailVerified) {
-          await signOut(auth);
-          $("loginError").textContent = "Please verify your email using the link we sent before logging in.";
-          return;
-        }
-        openApp({ user: credential.user.email || email });
-      } catch (error) {
-        console.error("Firebase login failed:", error);
-        $("loginError").textContent = error.code === "auth/invalid-credential"
-          ? "Email or password is incorrect."
-          : error.code === "auth/operation-not-allowed"
-            ? "Email/password sign-in is not enabled in Firebase yet."
-            : error.code === "auth/too-many-requests"
-              ? "Too many attempts. Please wait and try again."
-              : "Couldn't log in. " + (error.code || "Please try again.");
-      } finally {
-        button.disabled = false;
+      const key = username.toLowerCase();
+
+      if (DEMO_USERS[key] === password) {
+        $("loginError").textContent = "";
+        openApp({ user: key === "ronan" ? "Ronan" : "Rhy" });
+      } else {
+        $("loginError").textContent = "incorrect username or password. try again ♡";
       }
     });
 
-    $("createAccountButton").addEventListener("click", async () => {
-      const email = $("username").value.trim().toLowerCase();
-      const password = $("password").value;
-      if (!email || !password || password.length < 6) {
-        $("loginError").textContent = "Enter your email and a password with at least 6 characters first.";
-        return;
-      }
-      const button = $("createAccountButton");
-      button.disabled = true;
-      $("loginError").textContent = "";
-      try {
-        const credential = await createUserWithEmailAndPassword(auth, email, password);
-        await sendEmailVerification(credential.user);
-        await signOut(auth);
-        $("loginError").textContent = "Account created! Check your inbox and verify your email, then log in.";
-
-      } catch (error) {
-        console.error("Firebase account creation failed:", error);
-        $("loginError").textContent = error.code === "auth/operation-not-allowed"
-          ? "Email/password sign-in is not enabled in Firebase yet."
-          : error.code === "auth/email-already-in-use"
-            ? "That email already has an account. Please log in instead."
-            : error.code === "auth/weak-password"
-              ? "Choose a stronger password (at least 6 characters)."
-              : "Couldn't create account. " + (error.code || "Please try again.");
-      } finally {
-        button.disabled = false;
-      }
-    });
-
-    $("guestButton").addEventListener("click", () => {
-      openApp({ guest: true });
-      setNotice("Guest preview · showing this device's saved copy only.");
-    });
+    $("guestButton").addEventListener("click", () => openApp({ guest: true }));
     $("logoutButton").addEventListener("click", closeApp);
 
     function startCloudListeners() {
       if (state.unsubscribeNotes) state.unsubscribeNotes();
       if (state.unsubscribeFolders) state.unsubscribeFolders();
       if (state.unsubscribeBooks) state.unsubscribeBooks();
-      if (state.unsubscribeSongs) state.unsubscribeSongs();
 
       state.cloudNotesReady = false;
       state.cloudFoldersReady = false;
@@ -900,17 +838,8 @@
         }
       );
       
-      state.unsubscribeSongs = onSnapshot(
-        collection(db, "songs"),
-        snapshot => {
-          state.songs = snapshot.docs.map(item => ({ id: item.id, ...item.data(), createdAt: item.data().createdAt?.toMillis?.() || Date.now() }));
-          saveCache();
-          if (state.view === "music") renderSongs();
-        },
-        error => { console.error("Songs sync error:", error); if (state.view === "music") renderSongs(); }
-      );
-
       state.unsubscribeBooks = onSnapshot(
+        collection(db, "books"),
         snapshot => {
           state.books = snapshot.docs.map(item => ({
             id: item.id, ...item.data(),
@@ -1321,54 +1250,6 @@
       }
     }
 
-    // SHARED MUSIC CORNER
-    function safeSongLink(value) {
-      try {
-        const url = new URL(value);
-        const host = url.hostname.toLowerCase().replace(/^www\./, "");
-        const allowed = ["spotify.com", "youtube.com", "youtu.be", "music.apple.com"];
-        return url.protocol === "https:" && allowed.some(domain => host === domain || host.endsWith("." + domain)) ? url.href : "";
-      } catch { return ""; }
-    }
-
-    function renderSongs() {
-      const grid = $("songGrid"); if (!grid) return;
-      const songs = [...state.songs].sort((a,b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-      grid.innerHTML = "";
-      if (!songs.length) { const empty=document.createElement("div"); empty.className="empty"; empty.innerHTML='<div style="font-size:30px;margin-bottom:8px">🎧</div><strong>our soundtrack starts here</strong><p style="margin:8px 0 0;font-size:13px">add the first song that reminds you of us.</p>'; grid.appendChild(empty); return; }
-      songs.forEach(song => {
-        const card=document.createElement("article"); card.className="note-card";
-        const link=safeSongLink(song.link);
-        card.innerHTML='<div style="font-size:25px;margin-bottom:8px">♫</div><h3>'+escapeHTML(song.title || "untitled song")+'</h3><p class="subtitle" style="margin-bottom:8px">'+escapeHTML(song.artist || "unknown artist")+'</p><div class="note-preview">'+escapeHTML(song.dedication || "a little song for us ♡")+'</div><div class="note-meta">'+escapeHTML(formatDate(song.createdAt))+'</div><div class="card-actions">'+(link ? '<a class="btn btn-light btn-small" style="text-decoration:none" href="'+escapeHTML(link)+'" target="_blank" rel="noopener noreferrer">listen ♡</a>' : "")+(canEdit() ? '<button class="btn btn-danger btn-small" data-action="delete-song">remove</button>' : "")+'</div>';
-        card.querySelector('[data-action="delete-song"]')?.addEventListener("click", () => deleteSong(song)); grid.appendChild(card);
-      });
-    }
-
-    $("newSongButton").addEventListener("click", () => { $("songEditor").classList.remove("hidden"); $("songTitle").focus({preventScroll:true}); });
-    $("cancelSongButton").addEventListener("click", () => { $("songEditor").classList.add("hidden"); $("songForm").reset(); });
-    $("songForm").addEventListener("submit", async event => {
-      event.preventDefault(); if (!canEdit()) return;
-      const title=$("songTitle").value.trim(), artist=$("songArtist").value.trim(), link=safeSongLink($("songLink").value.trim()), dedication=$("songDedication").value.trim();
-      if (!title || !artist || !link) { toast("Add a title, artist, and valid music link."); return; }
-      const button=$("saveSongButton"); button.disabled=true; button.textContent="adding…";
-      try { await addDoc(collection(db,"songs"),{title,artist,link,dedication,createdAt:serverTimestamp()}); toast("Added to our soundtrack ♡"); $("cancelSongButton").click(); }
-      catch(error) {
-        console.error("Could not add song:", error);
-        const code = error?.code || "unknown";
-        const messages = {
-          "permission-denied": "Firebase blocked this save. The songs collection needs Firestore write permission.",
-          "unavailable": "Firebase is temporarily unavailable. Try again in a moment.",
-          "unauthenticated": "Firebase requires sign-in before saving songs.",
-          "failed-precondition": "Firebase needs a database configuration change before saving."
-        };
-        toast(messages[code] || `Song save failed (${code}). Check the browser console for details.`);
-      }
-    });
-    async function deleteSong(song) {
-      if (!canEdit() || !confirm("Remove this song from our soundtrack?")) return;
-      try { await deleteDoc(doc(db,"songs",song.id)); toast("Song removed ♡"); }
-      catch(error) { console.error("Could not remove song:",error); toast("Couldn\'t remove song."); }
-    }
     // ==========================================================
     // TIME TOGETHER
     // ==========================================================
@@ -1390,8 +1271,7 @@
     $("refreshButton").addEventListener("click", () => { 
       renderFolders(); 
       renderNotes(); 
-      renderBooks();
-      renderSongs();
+      renderBooks(); 
       toast("Refreshed ♡"); 
     });
     
