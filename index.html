@@ -1302,8 +1302,17 @@
       if (!title || !artist || !link) { toast("Add a title, artist, and valid music link."); return; }
       const button=$("saveSongButton"); button.disabled=true; button.textContent="adding…";
       try { await addDoc(collection(db,"songs"),{title,artist,link,dedication,createdAt:serverTimestamp()}); toast("Added to our soundtrack ♡"); $("cancelSongButton").click(); }
-      catch(error) { console.error("Could not add song:",error); toast("Couldn\'t add song. Check your connection."); }
-      finally { button.disabled=false; button.textContent="add song ♡"; }
+      catch(error) {
+        console.error("Could not add song:", error);
+        const code = error?.code || "unknown";
+        const messages = {
+          "permission-denied": "Firebase blocked this save. The songs collection needs Firestore write permission.",
+          "unavailable": "Firebase is temporarily unavailable. Try again in a moment.",
+          "unauthenticated": "Firebase requires sign-in before saving songs.",
+          "failed-precondition": "Firebase needs a database configuration change before saving."
+        };
+        toast(messages[code] || `Song save failed (${code}). Check the browser console for details.`);
+      }
     });
     async function deleteSong(song) {
       if (!canEdit() || !confirm("Remove this song from our soundtrack?")) return;
