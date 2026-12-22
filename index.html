@@ -1275,7 +1275,7 @@
     function safeSongLink(value) {
       try {
         const url = new URL(value);
-        const host = url.hostname.toLowerCase().replace(/^www\\./, "");
+        const host = url.hostname.toLowerCase().replace(/^www\./, "");
         const allowed = ["spotify.com", "youtube.com", "youtu.be", "music.apple.com"];
         return url.protocol === "https:" && allowed.some(domain => host === domain || host.endsWith("." + domain)) ? url.href : "";
       } catch { return ""; }
