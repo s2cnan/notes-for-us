@@ -419,14 +419,17 @@
       <p class="subtitle">a little home for our thoughts, memories, and words we want to keep.</p>
 
       <form id="loginForm">
-        <input class="field" id="username" autocomplete="username"
-          placeholder="your username" required>
-        <input class="field" id="password" type="password"
-          autocomplete="current-password" placeholder="your password" required>
+        <input class="field" id="username" type="email" autocomplete="email"
+          placeholder="your email address" required>
+        <input class="field" id="password" type="password" autocomplete="current-password"
+          minlength="6" placeholder="your password (6+ characters)" required>
         <p id="loginError" class="login-error"></p>
-        <button class="btn btn-primary btn-block" type="submit">open our space ♡</button>
+        <button class="btn btn-primary btn-block" type="submit">log in ♡</button>
       </form>
 
+      <button class="btn btn-light btn-block" id="createAccountButton" type="button">
+        create an account
+      </button>
       <button class="btn btn-light btn-block" id="guestButton" type="button">
         continue as a guest
       </button>
@@ -597,6 +600,9 @@
       getFirestore, collection, doc, addDoc, updateDoc,
       deleteDoc, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCoLVIagQV2nAoAqayU8UrkGGfWy7pQJbI",
@@ -610,6 +616,7 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
 
     isSupported()
       .then(supported => {
@@ -746,7 +753,7 @@
       $("addFolderButton").classList.toggle("hidden", !canEdit());
 
       updatePageVisibility();
-      startCloudListeners();
+      if (!guest) startCloudListeners();
     }
 
     function closeApp() {
@@ -760,6 +767,7 @@
       state.unsubscribeBooks = null;
       state.unsubscribeSongs = null;
       
+      if (auth.currentUser) signOut(auth).catch(error => console.warn("Sign-out failed:", error));
       state.user = null;
       state.guest = false;
       state.view = "all";
@@ -775,22 +783,61 @@
       $("loginError").textContent = "";
     }
 
-    $("loginForm").addEventListener("submit", event => {
+    $("loginForm").addEventListener("submit", async event => {
       event.preventDefault();
-      
-      const username = $("username").value.trim();
+      const email = $("username").value.trim().toLowerCase();
       const password = $("password").value;
-      const key = username.toLowerCase();
-
-      if (DEMO_USERS[key] === password) {
-        $("loginError").textContent = "";
-        openApp({ user: key === "ronan" ? "Ronan" : "Rhy" });
-      } else {
-        $("loginError").textContent = "incorrect username or password. try again ♡";
+      const button = $("loginForm").querySelector('button[type="submit"]');
+      button.disabled = true;
+      $("loginError").textContent = "";
+      try {
+        const credential = await signInWithEmailAndPassword(auth, email, password);
+        openApp({ user: credential.user.email || email });
+      } catch (error) {
+        console.error("Firebase login failed:", error);
+        $("loginError").textContent = error.code === "auth/invalid-credential"
+          ? "Email or password is incorrect."
+          : error.code === "auth/operation-not-allowed"
+            ? "Email/password sign-in is not enabled in Firebase yet."
+            : error.code === "auth/too-many-requests"
+              ? "Too many attempts. Please wait and try again."
+              : "Couldn't log in. " + (error.code || "Please try again.");
+      } finally {
+        button.disabled = false;
       }
     });
 
-    $("guestButton").addEventListener("click", () => openApp({ guest: true }));
+    $("createAccountButton").addEventListener("click", async () => {
+      const email = $("username").value.trim().toLowerCase();
+      const password = $("password").value;
+      if (!email || !password || password.length < 6) {
+        $("loginError").textContent = "Enter your email and a password with at least 6 characters first.";
+        return;
+      }
+      const button = $("createAccountButton");
+      button.disabled = true;
+      $("loginError").textContent = "";
+      try {
+        const credential = await createUserWithEmailAndPassword(auth, email, password);
+        openApp({ user: credential.user.email || email });
+      } catch (error) {
+        console.error("Firebase account creation failed:", error);
+        $("loginError").textContent = error.code === "auth/operation-not-allowed"
+          ? "Email/password sign-in is not enabled in Firebase yet."
+          : error.code === "auth/email-already-in-use"
+            ? "That email already has an account. Please log in instead."
+            : error.code === "auth/weak-password"
+              ? "Choose a stronger password (at least 6 characters)."
+              : "Couldn't create account. " + (error.code || "Please try again.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("guestButton").addEventListener("click", () => {
+      openApp({ guest: true });
+      setNotice("Guest preview · showing this device's saved copy only.");
+    });
     $("logoutButton").addEventListener("click", closeApp);
 
     function startCloudListeners() {
