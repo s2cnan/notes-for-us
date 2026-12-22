@@ -601,7 +601,7 @@
       deleteDoc, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import {
-      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, signOut
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
     const firebaseConfig = {
@@ -787,6 +787,11 @@
       $("loginError").textContent = "";
       try {
         const credential = await signInWithEmailAndPassword(auth, email, password);
+        if (!credential.user.emailVerified) {
+          await signOut(auth);
+          $("loginError").textContent = "Please verify your email using the link we sent before logging in.";
+          return;
+        }
         openApp({ user: credential.user.email || email });
       } catch (error) {
         console.error("Firebase login failed:", error);
@@ -814,7 +819,10 @@
       $("loginError").textContent = "";
       try {
         const credential = await createUserWithEmailAndPassword(auth, email, password);
-        openApp({ user: credential.user.email || email });
+        await sendEmailVerification(credential.user);
+        await signOut(auth);
+        $("loginError").textContent = "Account created! Check your inbox and verify your email, then log in.";
+
       } catch (error) {
         console.error("Firebase account creation failed:", error);
         $("loginError").textContent = error.code === "auth/operation-not-allowed"
