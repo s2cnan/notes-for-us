@@ -474,15 +474,15 @@
         <!-- NOTES PAGE CONTENT -->
         <div id="notesPage">
           <section class="hero">
-            <h2>our little forever ♡</h2>
-            <p>another day of keeping memories with you. no matter how ordinary a moment feels, it can still become something worth remembering.</p>
-            <div class="timer" aria-label="Time until our next anniversary">
+            <h2>every moment with you ♡</h2>
+            <p>every second together is another little memory worth keeping.</p>
+            <div class="timer" aria-label="Time we have been together">
               <div class="time-box"><span class="time-number" id="days">—</span><span class="time-label">days</span></div>
               <div class="time-box"><span class="time-number" id="hours">—</span><span class="time-label">hours</span></div>
               <div class="time-box"><span class="time-number" id="minutes">—</span><span class="time-label">minutes</span></div>
               <div class="time-box"><span class="time-number" id="seconds">—</span><span class="time-label">seconds</span></div>
             </div>
-            <p id="anniversaryCaption" style="margin-top:12px"></p>
+            <p id="togetherCaption" style="margin-top:12px">and counting ♡</p>
           </section>
 
           <div id="statusNotice" class="notice">
@@ -604,9 +604,8 @@
       })
       .catch(error => console.warn("Analytics unavailable:", error));
 
-    const ANNIVERSARY_MONTH = 4;
-    const ANNIVERSARY_DAY = 19;
-    const ANNIVERSARY_START_YEAR = 2025;
+    // Relationship start date: May 19, 2025 (local time).
+    const RELATIONSHIP_START = new Date(2025, 4, 19, 0, 0, 0);
 
     const DEMO_USERS = {
       ronan: "Admin123",
@@ -1252,30 +1251,21 @@
     }
 
     // ==========================================================
-    // ANNIVERSARY TIMER
+    // TIME TOGETHER
     // ==========================================================
-    function getNextAnniversary(now) {
-      let year = now.getFullYear();
-      let target = new Date(year, ANNIVERSARY_MONTH, ANNIVERSARY_DAY, 0, 0, 0);
-      if (now >= target) { 
-        year += 1; 
-        target = new Date(year, ANNIVERSARY_MONTH, ANNIVERSARY_DAY, 0, 0, 0); 
-      }
-      return { target, year };
-    }
+    function updateTimeTogether() {
+      const now = new Date();
+      const elapsed = Math.max(0, now.getTime() - RELATIONSHIP_START.getTime());
+      const totalSeconds = Math.floor(elapsed / 1000);
+      const totalDays = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
 
-    function updateAnniversary() {
-      const now = new Date(); 
-      const { target, year } = getNextAnniversary(now);
-      const diff = Math.max(0, target.getTime() - now.getTime());
-      
-      $("days").textContent = Math.floor(diff / 86400000);
-      $("hours").textContent = Math.floor((diff % 86400000) / 3600000);
-      $("minutes").textContent = Math.floor((diff % 3600000) / 60000);
-      $("seconds").textContent = Math.floor((diff % 60000) / 1000);
-      
-      const yearsTogether = year - ANNIVERSARY_START_YEAR;
-      $("anniversaryCaption").textContent = `counting down to May 19, ${year} · ${yearsTogether} year${yearsTogether === 1 ? "" : "s"} since our first anniversary ♡`;
+      $("days").textContent = totalDays.toLocaleString();
+      $("hours").textContent = String(hours).padStart(2, "0");
+      $("minutes").textContent = String(minutes).padStart(2, "0");
+      $("seconds").textContent = String(seconds).padStart(2, "0");
     }
 
     $("refreshButton").addEventListener("click", () => { 
@@ -1285,8 +1275,8 @@
       toast("Refreshed ♡"); 
     });
     
-    updateAnniversary(); 
-    setInterval(updateAnniversary, 1000);
+    updateTimeTogether(); 
+    setInterval(updateTimeTogether, 1000);
   </script>
 </body>
 </html>
