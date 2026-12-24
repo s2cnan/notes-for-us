@@ -405,6 +405,7 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; }
     }
+.game-shell{border:1px solid rgba(255,255,255,.78);border-radius:28px;padding:clamp(14px,3vw,24px);background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,226,238,.48));backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);box-shadow:0 18px 55px rgba(173,105,139,.13),inset 0 1px 0 rgba(255,255,255,.9)}.game-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.game-stats{display:flex;gap:9px}.game-stat{min-width:76px;padding:10px 13px;text-align:center;border:1px solid rgba(255,255,255,.85);border-radius:16px;background:rgba(255,255,255,.48)}.game-stat strong{display:block;font-size:21px;color:#bd6689}.game-stat span{font-size:10px;color:#9b7c8b;text-transform:uppercase;letter-spacing:1px}.glass-board{width:min(100%,430px);margin:20px auto 14px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:9px;border-radius:22px;background:rgba(204,143,170,.16);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 3px 12px rgba(143,91,119,.08),0 12px 30px rgba(170,105,137,.1)}.glass-cell{aspect-ratio:1;border-radius:7px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.72);box-shadow:inset 0 1px 1px rgba(255,255,255,.8)}.glass-cell.filled{background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(255,157,194,.82) 48%,rgba(218,117,160,.82));border:1px solid rgba(255,255,255,.96);box-shadow:inset 0 2px 4px rgba(255,255,255,.95),inset 0 -3px 5px rgba(164,74,116,.12),0 2px 5px rgba(181,98,139,.16)}.piece-tray{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:430px;margin:14px auto}.piece-choice{min-height:94px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.48);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);display:grid;place-items:center;padding:10px}.piece-choice.selected{background:rgba(255,205,224,.72);outline:2px solid rgba(220,126,164,.55);transform:translateY(-3px)}.piece-shape{display:grid;gap:4px}.piece-dot{width:17px;height:17px;border-radius:5px;background:linear-gradient(145deg,#fff,#f4a9c6 65%,#d978a0);border:1px solid white;box-shadow:inset 0 1px 2px white,0 2px 4px rgba(171,89,128,.13)}.game-help{text-align:center;color:#967b89;font-size:12px;line-height:1.6}.game-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}@media(max-width:420px){.glass-board{gap:4px;padding:7px}.piece-dot{width:14px;height:14px}.piece-choice{min-height:82px}}
   </style>
 
 <link rel="icon" type="image/svg+xml" href="./axolotl-icon.svg">
@@ -462,6 +463,7 @@
         
         <div class="side-label">library</div>
         <button class="nav-item" data-view="books">📖 our books</button>
+          <button class="nav-item" data-view="game">🧩 pink blocks</button>
 
         <div class="side-label">your folders</div>
         <div id="folderList" class="folder-list"></div>
@@ -567,7 +569,18 @@
 
           <div id="bookGrid" class="note-grid"></div>
         </div>
-
+        <div id="gamePage" class="hidden">
+          <div class="section-head"><div><h2>pink blocks ♡</h2><p>a little glassy puzzle break, just for us.</p></div></div>
+          <section class="game-shell">
+            <div class="game-top"><div><h2 style="margin:0 0 4px">block bloom</h2><p class="subtitle" style="margin:0">fill a line to make it bloom.</p></div>
+              <div class="game-stats"><div class="game-stat"><strong id="blockScore">0</strong><span>score</span></div><div class="game-stat"><strong id="blockBest">0</strong><span>best</span></div></div>
+            </div>
+            <div id="blockBoard" class="glass-board" aria-label="8 by 8 game board"></div>
+            <p class="game-help" id="blockMessage">Choose a piece, then tap a spot on the board.</p>
+            <div id="blockTray" class="piece-tray"></div>
+            <div class="game-actions"><button class="btn btn-light btn-small" id="blockRestart">↻ new game</button></div>
+          </section>
+        </div>
       </main>
     </div>
 
@@ -706,14 +719,13 @@
     }
 
     function updatePageVisibility() {
+      $("notesPage").classList.toggle("hidden", state.view === "books" || state.view === "game");
+      $("booksPage").classList.toggle("hidden", state.view !== "books");
+      $("gamePage").classList.toggle("hidden", state.view !== "game");
       if (state.view === "books") {
-        $("notesPage").classList.add("hidden");
-        $("booksPage").classList.remove("hidden");
         $("newBookButton").classList.toggle("hidden", !canEdit());
         renderBooks();
-      } else {
-        $("notesPage").classList.remove("hidden");
-        $("booksPage").classList.add("hidden");
+      } else if (state.view !== "game") {
         renderFolders();
         renderNotes();
       }
@@ -1275,6 +1287,35 @@
       toast("Refreshed ♡"); 
     });
     
+    // Pink Block Bloom mini-game — local-only, separate from Firebase.
+    const BLOCK_SHAPES=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,1]]];
+    let blockGrid,blockPieces,blockSelected=-1,blockScore=0;
+    let blockBest=Number(localStorage.getItem("pink_blocks_best")||0);
+    const blockEl=id=>document.getElementById(id);
+    function newBlockPiece(){return BLOCK_SHAPES[Math.floor(Math.random()*BLOCK_SHAPES.length)].map(p=>p.slice());}
+    function startBlockGame(){blockGrid=Array.from({length:8},()=>Array(8).fill(0));blockPieces=[newBlockPiece(),newBlockPiece(),newBlockPiece()];blockSelected=-1;blockScore=0;blockEl("blockMessage").textContent="Choose a piece, then tap a spot on the board.";drawBlockGame();}
+    function drawBlockGame(){
+      blockEl("blockScore").textContent=blockScore;blockEl("blockBest").textContent=blockBest;
+      const board=blockEl("blockBoard");board.innerHTML="";
+      blockGrid.forEach((row,r)=>row.forEach((v,c)=>{const cell=document.createElement("button");cell.type="button";cell.className="glass-cell"+(v?" filled":"");cell.setAttribute("aria-label","row "+(r+1)+", column "+(c+1));cell.addEventListener("click",()=>placeBlock(r,c));board.appendChild(cell);}));
+      const tray=blockEl("blockTray");tray.innerHTML="";
+      blockPieces.forEach((shape,i)=>{const choice=document.createElement("button");choice.type="button";choice.className="piece-choice"+(i===blockSelected?" selected":"");choice.disabled=!shape;if(shape){const h=Math.max(...shape.map(p=>p[0]))+1,w=Math.max(...shape.map(p=>p[1]))+1;const preview=document.createElement("div");preview.className="piece-shape";preview.style.gridTemplateColumns="repeat("+w+",17px)";for(let r=0;r<h;r++)for(let c=0;c<w;c++){const dot=document.createElement("span");dot.className="piece-dot";dot.style.visibility=shape.some(p=>p[0]===r&&p[1]===c)?"visible":"hidden";preview.appendChild(dot);}choice.appendChild(preview);choice.addEventListener("click",()=>{blockSelected=i;blockEl("blockMessage").textContent="Now tap an empty spot on the board.";drawBlockGame();});}else{choice.innerHTML='<span style="color:#c5aab8">♡</span>';}tray.appendChild(choice);});
+    }
+    function canPlaceBlock(shape,r,c){return shape.every(([y,x])=>r+y<8&&c+x<8&&!blockGrid[r+y][c+x]);}
+    function hasAnyBlockMove(){return blockPieces.some(shape=>shape&&Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>canPlaceBlock(shape,r,c))).some(row=>row.some(Boolean)));}
+    function placeBlock(r,c){
+      if(blockSelected<0||!blockPieces[blockSelected]){blockEl("blockMessage").textContent="Pick one of the pink pieces first.";return;}
+      const shape=blockPieces[blockSelected];if(!canPlaceBlock(shape,r,c)){blockEl("blockMessage").textContent="That piece doesn't fit there. Try another spot ♡";return;}
+      shape.forEach(([y,x])=>blockGrid[r+y][c+x]=1);blockScore+=shape.length;
+      const rows=[];for(let y=0;y<8;y++)if(blockGrid[y].every(Boolean))rows.push(y);
+      const cols=[];for(let x=0;x<8;x++)if(blockGrid.every(row=>row[x]))cols.push(x);
+      if(rows.length||cols.length){rows.forEach(y=>blockGrid[y].fill(0));cols.forEach(x=>blockGrid.forEach(row=>row[x]=0));blockScore+=(rows.length+cols.length)*10+Math.max(0,rows.length*cols.length*5);blockEl("blockMessage").textContent="A lovely little bloom! Line cleared ♡";}
+      blockBest=Math.max(blockBest,blockScore);localStorage.setItem("pink_blocks_best",String(blockBest));blockPieces[blockSelected]=null;blockSelected=-1;
+      if(blockPieces.every(p=>!p))blockPieces=[newBlockPiece(),newBlockPiece(),newBlockPiece()];
+      drawBlockGame();if(!hasAnyBlockMove())blockEl("blockMessage").textContent="No more moves — lovely run! Tap new game to play again.";
+    }
+    blockEl("blockRestart").addEventListener("click",startBlockGame);startBlockGame();
+
     updateTimeTogether(); 
     setInterval(updateTimeTogether, 1000);
   </script>
