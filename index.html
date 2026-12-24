@@ -1407,8 +1407,9 @@
     // Pink 2048 — smooth input, correct scoring, and per-device personal best.
     let grid2048,score2048=0,best2048=Number(localStorage.getItem("pink_2048_best")||0),touch2048=null,gameOver2048=false,won2048=false;
     const board2048=$("board2048");
-    function addTile2048(){const empty=[];grid2048.forEach((row,r)=>row.forEach((v,c)=>{if(!v)empty.push([r,c]);}));if(!empty.length)return;const [r,c]=empty[Math.floor(Math.random()*empty.length)];grid2048[r][c]=Math.random()<.9?2:4;}
-    function draw2048(){board2048.innerHTML="";grid2048.forEach(row=>row.forEach(value=>{const tile=document.createElement("div");tile.className="tile-2048"+(value?" tile-pop":"");tile.setAttribute("role","gridcell");tile.dataset.value=value||"";tile.textContent=value||"";board2048.appendChild(tile);}));$("score2048").textContent=score2048;$("best2048").textContent=best2048;board2048.classList.toggle("is-over",gameOver2048);}
+    function addTile2048(){const empty=[];grid2048.forEach((row,r)=>row.forEach((v,c)=>{if(!v)empty.push([r,c]);}));if(!empty.length){lastSpawn2048=-1;return;}const [r,c]=empty[Math.floor(Math.random()*empty.length)];grid2048[r][c]=Math.random()<.9?2:4;lastSpawn2048=r*4+c;}
+    let lastSpawn2048=-1;
+    function draw2048(){board2048.innerHTML="";grid2048.forEach((row,r)=>row.forEach((value,c)=>{const index=r*4+c,tile=document.createElement("div");tile.className="tile-2048"+(value&&index===lastSpawn2048?" tile-pop":"");tile.setAttribute("role","gridcell");tile.dataset.value=value||"";tile.textContent=value||"";board2048.appendChild(tile);}));lastSpawn2048=-1;$("score2048").textContent=score2048;$("best2048").textContent=best2048;board2048.classList.toggle("is-over",gameOver2048);}
     function capture2048Tiles(){
       return [...board2048.children].map((tile,index)=>({
         value:Number(tile.dataset.value)||0,
@@ -1434,7 +1435,7 @@
         const animation=ghost.animate([
           {transform:"translate3d(0,0,0) scale(1)",opacity:1},
           {transform:"translate3d("+dx+"px,"+dy+"px,0) scale(1)",opacity:1}
-        ],{duration:220,easing:"cubic-bezier(.16,1,.3,1)",fill:"forwards"});
+        ],{duration:175,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
         animation.onfinish=()=>{
           ghost.remove();
           const arrival=arrivals.get(move.to);
@@ -1444,7 +1445,7 @@
             arrival.tile.style.opacity="";
             arrival.tile.animate(
               [{transform:"scale(.94)",filter:"brightness(1.12)"},{transform:"scale(1)",filter:"brightness(1)"}],
-              {duration:120,easing:"ease-out"}
+              {duration:135,easing:"cubic-bezier(.2,.8,.2,1)"}
             );
           }
         };
