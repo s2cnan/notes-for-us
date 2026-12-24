@@ -1338,13 +1338,23 @@
       if(!blockPointer||e.pointerId!==blockPointer.id||e.pointerType==="mouse")return;
       e.preventDefault();showBlockGhost(blockPointer.index,e.clientX,e.clientY);
       document.querySelectorAll(".drop-target").forEach(el=>el.classList.remove("drop-target"));
-      const target=document.elementFromPoint(e.clientX,e.clientY);const cell=target&&target.closest("#blockBoard .glass-cell");if(cell)cell.classList.add("drop-target");
+      const drop=getBlockDropCell(e.clientX,e.clientY,blockPointer.index);if(drop){const shape=blockPieces[blockPointer.index];shape.forEach(([dy,dx])=>{const cell=blockEl("blockBoard").querySelector('[data-row="'+(drop.r+dy)+'"][data-col="'+(drop.c+dx)+'"]');if(cell)cell.classList.add("drop-target");});}
     },{passive:false});
+    function getBlockDropCell(x,y,index){
+      const board=blockEl("blockBoard"),shape=blockPieces[index];if(!shape)return null;
+      const rect=board.getBoundingClientRect();if(x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return null;
+      const first=board.querySelector(".glass-cell");if(!first)return null;
+      const cellRect=first.getBoundingClientRect();const styles=getComputedStyle(board);const gap=parseFloat(styles.columnGap)||0;
+      const step=cellRect.width+gap;const col=Math.max(0,Math.min(7,Math.floor((x-rect.left-parseFloat(styles.paddingLeft||0))/step)));
+      const rowGap=parseFloat(styles.rowGap)||gap;const rowStep=cellRect.height+rowGap;
+      const row=Math.max(0,Math.min(7,Math.floor((y-rect.top-parseFloat(styles.paddingTop||0))/rowStep)));
+      return canPlaceBlock(shape,row,col)?{r:row,c:col}:null;
+    }
     function endBlockPointer(e){
       if(!blockPointer||e.pointerId!==blockPointer.id)return;
-      const index=blockPointer.index;const target=document.elementFromPoint(e.clientX,e.clientY);const cell=target&&target.closest("#blockBoard .glass-cell");
+      const index=blockPointer.index;const drop=getBlockDropCell(e.clientX,e.clientY,index);
       clearBlockDrag();blockPointer=null;blockDragIndex=-1;
-      if(cell){blockSelected=index;placeBlock(Number(cell.dataset.row),Number(cell.dataset.col));}
+      if(drop){blockSelected=index;placeBlock(drop.r,drop.c);}
       else{blockSelected=index;drawBlockGame();}
     }
     document.addEventListener("pointerup",endBlockPointer);
