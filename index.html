@@ -402,15 +402,23 @@
       .section-head h2 { font-size: 18px; }
     }
 
-    .game-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-    .game-library-card{min-width:0;text-align:left;padding:20px;border:1px solid rgba(255,255,255,.85);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(255,224,237,.58));backdrop-filter:blur(20px);box-shadow:var(--shadow);color:var(--text);display:flex;flex-direction:column;gap:8px}
-    .game-library-card:active{transform:scale(.98)}.game-library-card strong{font-size:17px}.game-library-card small{font-size:12px;color:var(--muted);line-height:1.5}.game-library-icon{font-size:35px}
-    .board-2048{width:min(100%,410px);aspect-ratio:1;margin:20px auto 12px;padding:9px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-radius:22px;background:rgba(202,143,169,.22);border:1px solid rgba(255,255,255,.9);touch-action:none;user-select:none}
-    .tile-2048{display:grid;place-items:center;min-width:0;border-radius:13px;background:rgba(255,255,255,.48);font-size:clamp(18px,5vw,30px);font-weight:850;color:#87566d;box-shadow:inset 0 1px 2px rgba(255,255,255,.9)}
-    .tile-2048[data-value="2"]{background:#fff0f5}.tile-2048[data-value="4"]{background:#ffe0eb}.tile-2048[data-value="8"]{background:#ffc5dc}.tile-2048[data-value="16"]{background:#ffaacb}.tile-2048[data-value="32"]{background:#f58eb8;color:white}.tile-2048[data-value="64"]{background:#e978a8;color:white}.tile-2048[data-value="128"],.tile-2048[data-value="256"]{background:linear-gradient(145deg,#f5b8d0,#d77aa4);color:white}.tile-2048[data-value="512"],.tile-2048[data-value="1024"],.tile-2048[data-value="2048"]{background:linear-gradient(145deg,#d879a2,#a84f7b);color:white}
-    .game-pad{display:none;justify-content:center;margin-top:12px}.game-pad>div{display:flex;gap:8px}.game-pad button{min-width:48px;font-size:20px}
+    .game-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .game-library-card{position:relative;isolation:isolate;overflow:hidden;min-width:0;text-align:left;padding:22px;border:1px solid rgba(255,255,255,.92);border-radius:25px;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,222,237,.68));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 14px 34px rgba(183,105,145,.12),inset 0 1px 0 #fff;color:var(--text);display:flex;flex-direction:column;gap:9px;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,border-color .22s}
+    .game-library-card:before{content:"";position:absolute;z-index:-1;inset:-45% 25% 40% -20%;background:linear-gradient(120deg,rgba(255,255,255,.85),transparent 65%);transform:rotate(-12deg);pointer-events:none}
+    .game-library-card:hover{transform:translateY(-3px);box-shadow:0 20px 42px rgba(183,105,145,.2),inset 0 1px 0 #fff;border-color:#fff}
+    .game-library-card:active{transform:scale(.975)}.game-library-card strong{font-size:17px}.game-library-card small{font-size:12px;color:var(--muted);line-height:1.5}.game-library-icon{font-size:38px;filter:drop-shadow(0 5px 8px rgba(185,105,145,.2))}
+    .board-2048{width:min(100%,410px);aspect-ratio:1;margin:20px auto 12px;padding:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;border-radius:25px;background:linear-gradient(145deg,rgba(219,161,187,.5),rgba(194,126,159,.28));border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 2px 8px rgba(125,65,93,.12),0 14px 30px rgba(178,103,140,.12);touch-action:none;user-select:none;-webkit-user-select:none}
+    .tile-2048{position:relative;overflow:hidden;display:grid;place-items:center;min-width:0;border:1px solid rgba(255,255,255,.62);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.52),rgba(255,255,255,.22));font-size:clamp(18px,5vw,30px);font-weight:850;color:#87566d;text-shadow:0 1px 0 rgba(255,255,255,.55);box-shadow:inset 0 2px 4px rgba(255,255,255,.72),inset 0 -3px 7px rgba(160,91,125,.08),0 3px 8px rgba(144,79,111,.07);transition:background .18s,box-shadow .18s;will-change:transform}
+    .tile-2048:after{content:"";position:absolute;inset:0 0 52%;background:linear-gradient(rgba(255,255,255,.38),transparent);border-radius:inherit;pointer-events:none}
+    .tile-2048[data-value="2"]{background:linear-gradient(145deg,#fffafd,#ffeaf2)}.tile-2048[data-value="4"]{background:linear-gradient(145deg,#fff5f9,#ffdce9)}.tile-2048[data-value="8"]{background:linear-gradient(145deg,#ffe5ef,#ffc5dc)}.tile-2048[data-value="16"]{background:linear-gradient(145deg,#ffd3e4,#ffaacb)}.tile-2048[data-value="32"]{background:linear-gradient(145deg,#ffb5d1,#f58eb8);color:white}.tile-2048[data-value="64"]{background:linear-gradient(145deg,#f99ac0,#df6e9f);color:white}.tile-2048[data-value="128"],.tile-2048[data-value="256"]{background:linear-gradient(145deg,#f5b8d0,#d77aa4);color:white}.tile-2048[data-value="512"],.tile-2048[data-value="1024"],.tile-2048[data-value="2048"]{background:linear-gradient(145deg,#e994b8,#a84f7b);color:white}
+    .tile-pop{animation:tileBloom .2s cubic-bezier(.18,.82,.28,1.2) both}
+    @keyframes tileBloom{0%{transform:scale(.72);opacity:.55}70%{transform:scale(1.055)}100%{transform:scale(1);opacity:1}}
+    .game-pad{display:none;justify-content:center;margin-top:14px}.game-pad>div{display:grid;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,46px);gap:7px}
+    .game-pad button{min-width:48px;font-size:20px;border:1px solid rgba(255,255,255,.9);background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,218,234,.72));box-shadow:0 5px 14px rgba(180,102,142,.12),inset 0 1px 0 #fff}
+    .game-pad button[data-move="up"]{grid-column:2;grid-row:1}.game-pad button[data-move="left"]{grid-column:1;grid-row:2}.game-pad button[data-move="down"]{grid-column:2;grid-row:2}.game-pad button[data-move="right"]{grid-column:3;grid-row:2}
     @media(max-width:680px){.game-library{grid-template-columns:1fr 1fr}.game-library-card{padding:15px}.game-pad{display:flex}}
     @media(max-width:380px){.board-2048{gap:5px;padding:6px}.tile-2048{border-radius:9px}}
+    @media(prefers-reduced-motion:reduce){.tile-pop{animation:none!important}.game-library-card{transition:none!important}}
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; }
     }
@@ -1396,17 +1404,33 @@
     document.addEventListener("pointercancel",e=>{if(blockPointer&&e.pointerId===blockPointer.id){clearBlockDrag();blockPointer=null;blockDragIndex=-1;}});
     blockEl("blockRestart").addEventListener("click",startBlockGame);startBlockGame();
 
-    // Pink 2048 — swipe/keyboard controls and per-device personal best.
-    let grid2048,score2048=0,best2048=Number(localStorage.getItem("pink_2048_best")||0),touch2048=null;
+    // Pink 2048 — smooth input, correct scoring, and per-device personal best.
+    let grid2048,score2048=0,best2048=Number(localStorage.getItem("pink_2048_best")||0),touch2048=null,gameOver2048=false,won2048=false;
     const board2048=$("board2048");
     function addTile2048(){const empty=[];grid2048.forEach((row,r)=>row.forEach((v,c)=>{if(!v)empty.push([r,c]);}));if(!empty.length)return;const [r,c]=empty[Math.floor(Math.random()*empty.length)];grid2048[r][c]=Math.random()<.9?2:4;}
-    function draw2048(){board2048.innerHTML="";grid2048.forEach(row=>row.forEach(value=>{const tile=document.createElement("div");tile.className="tile-2048";tile.setAttribute("role","gridcell");tile.dataset.value=value||"";tile.textContent=value||"";board2048.appendChild(tile);}));$("score2048").textContent=score2048;$("best2048").textContent=best2048;}
-    function start2048(){grid2048=Array.from({length:4},()=>Array(4).fill(0));score2048=0;addTile2048();addTile2048();$("message2048").textContent="Use the arrow keys or swipe to slide the tiles.";draw2048();}
-    function canMove2048(dir){const copy=grid2048.map(row=>row.slice()),vertical=dir==="up"||dir==="down";const rows=vertical?copy[0].map((_,c)=>copy.map(row=>row[c])):copy;if(dir==="right"||dir==="down")rows.forEach(row=>row.reverse());return rows.some(row=>{const a=row.filter(Boolean);return row.includes(0)||a.some((v,i)=>v===a[i+1]);});}
-    function move2048(direction){const before=JSON.stringify(grid2048),vertical=direction==="up"||direction==="down";const rows=vertical?grid2048[0].map((_,c)=>grid2048.map(row=>row[c])):grid2048.map(row=>row.slice());if(direction==="right"||direction==="down")rows.forEach(row=>row.reverse());rows.forEach(row=>{const a=row.filter(Boolean),merged=[];for(let i=0;i<a.length;i++){if(a[i]===a[i+1]){merged.push(a[i]*2);score2048+=a[i]*2;i++;}else merged.push(a[i]);}while(merged.length<4)merged.push(0);row.splice(0,4,...merged);});if(direction==="right"||direction==="down")rows.forEach(row=>row.reverse());grid2048=vertical?rows[0].map((_,c)=>rows.map(row=>row[c])):rows;if(JSON.stringify(grid2048)===before)return;addTile2048();best2048=Math.max(best2048,score2048);localStorage.setItem("pink_2048_best",String(best2048));draw2048();if(grid2048.some(row=>row.includes(2048)))$("message2048").textContent="you made 2048! that's amazing ♡";else if(!["left","right","up","down"].some(canMove2048))$("message2048").textContent="no more moves — start a new game ♡";}
+    function draw2048(){board2048.innerHTML="";grid2048.forEach(row=>row.forEach(value=>{const tile=document.createElement("div");tile.className="tile-2048"+(value?" tile-pop":"");tile.setAttribute("role","gridcell");tile.dataset.value=value||"";tile.textContent=value||"";board2048.appendChild(tile);}));$("score2048").textContent=score2048;$("best2048").textContent=best2048;board2048.classList.toggle("is-over",gameOver2048);}
+    function start2048(){grid2048=Array.from({length:4},()=>Array(4).fill(0));score2048=0;gameOver2048=false;won2048=false;touch2048=null;addTile2048();addTile2048();$("message2048").textContent="Swipe the board, use arrow keys, or tap the arrows.";draw2048();}
+    function canMove2048(){return grid2048.some(row=>row.includes(0))||grid2048.some((row,r)=>row.some((v,c)=>v&&(row[c+1]===v||(grid2048[r+1]&&grid2048[r+1][c]===v))));}
+    function move2048(direction){
+      if(gameOver2048||!["left","right","up","down"].includes(direction))return;
+      const before=JSON.stringify(grid2048),vertical=direction==="up"||direction==="down",rows=vertical?grid2048[0].map((_,c)=>grid2048.map(row=>row[c])):grid2048.map(row=>row.slice());
+      if(direction==="right"||direction==="down")rows.forEach(row=>row.reverse());
+      let gained=0;
+      rows.forEach(row=>{const values=row.filter(Boolean),merged=[];for(let i=0;i<values.length;i++){if(values[i]===values[i+1]){const doubled=values[i]*2;merged.push(doubled);gained+=doubled;i++;}else merged.push(values[i]);}while(merged.length<4)merged.push(0);row.splice(0,4,...merged);});
+      if(direction==="right"||direction==="down")rows.forEach(row=>row.reverse());
+      const next=vertical?rows[0].map((_,c)=>rows.map(row=>row[c])):rows;
+      if(JSON.stringify(next)===before)return;
+      grid2048=next;score2048+=gained;addTile2048();
+      best2048=Math.max(best2048,score2048);try{localStorage.setItem("pink_2048_best",String(best2048));}catch(e){}
+      if(!won2048&&grid2048.some(row=>row.includes(2048))){won2048=true;$("message2048").textContent="you made 2048! incredible — keep going ♡";}
+      else if(!canMove2048()){gameOver2048=true;$("message2048").textContent="no more moves — your score is safe. start a new game? ♡";}
+      else if(!won2048)$("message2048").textContent=gained?"nice merge! +"+gained+" points ♡":"keep going ♡";
+      draw2048();
+    }
     document.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)&&state.view==="2048"){e.preventDefault();move2048(({ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"})[e.key]);}});
-    board2048.addEventListener("pointerdown",e=>{touch2048={x:e.clientX,y:e.clientY};});
-    board2048.addEventListener("pointerup",e=>{if(!touch2048)return;const dx=e.clientX-touch2048.x,dy=e.clientY-touch2048.y;touch2048=null;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;move2048(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));});
+    board2048.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;touch2048={x:e.clientX,y:e.clientY,id:e.pointerId};try{board2048.setPointerCapture(e.pointerId);}catch(err){}});
+    board2048.addEventListener("pointerup",e=>{if(!touch2048||e.pointerId!==touch2048.id)return;const dx=e.clientX-touch2048.x,dy=e.clientY-touch2048.y;touch2048=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;move2048(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));});
+    board2048.addEventListener("pointercancel",()=>{touch2048=null;});
     document.querySelectorAll("[data-move]").forEach(button=>button.addEventListener("click",()=>move2048(button.dataset.move)));
     $("restart2048").addEventListener("click",start2048);start2048();
 
