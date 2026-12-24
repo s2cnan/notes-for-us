@@ -1409,11 +1409,27 @@
     const board2048=$("board2048");
     function addTile2048(){const empty=[];grid2048.forEach((row,r)=>row.forEach((v,c)=>{if(!v)empty.push([r,c]);}));if(!empty.length)return;const [r,c]=empty[Math.floor(Math.random()*empty.length)];grid2048[r][c]=Math.random()<.9?2:4;}
     function draw2048(){board2048.innerHTML="";grid2048.forEach(row=>row.forEach(value=>{const tile=document.createElement("div");tile.className="tile-2048"+(value?" tile-pop":"");tile.setAttribute("role","gridcell");tile.dataset.value=value||"";tile.textContent=value||"";board2048.appendChild(tile);}));$("score2048").textContent=score2048;$("best2048").textContent=best2048;board2048.classList.toggle("is-over",gameOver2048);}
+    function capture2048Tiles(){return [...board2048.children].filter(tile=>Number(tile.dataset.value)>0).map(tile=>({value:Number(tile.dataset.value),rect:tile.getBoundingClientRect(),clone:tile.cloneNode(true)}));}
+    function glide2048Tiles(previous){
+      const targets=[...board2048.children].filter(tile=>Number(tile.dataset.value)>0).map(tile=>({tile,value:Number(tile.dataset.value),rect:tile.getBoundingClientRect(),used:false}));
+      previous.forEach(source=>{
+        let choices=targets.filter(t=>!t.used&&t.value===source.value);
+        if(!choices.length)choices=targets.filter(t=>!t.used&&t.value===source.value*2);
+        if(!choices.length)return;
+        choices.sort((a,b)=>{const ax=a.rect.left+a.rect.width/2-source.rect.left-source.rect.width/2,ay=a.rect.top+a.rect.height/2-source.rect.top-source.rect.height/2;const bx=b.rect.left+b.rect.width/2-source.rect.left-source.rect.width/2,by=b.rect.top+b.rect.height/2-source.rect.top-source.rect.height/2;return ax*ax+ay*ay-(bx*bx+by*by);});
+        const target=choices[0];target.used=true;
+        const ghost=source.clone;ghost.className="tile-2048";ghost.style.cssText+=";position:fixed!important;left:"+source.rect.left+"px;top:"+source.rect.top+"px;width:"+source.rect.width+"px;height:"+source.rect.height+"px;margin:0;z-index:10000;pointer-events:none;";document.body.appendChild(ghost);
+        target.tile.style.opacity="0";
+        const dx=target.rect.left-source.rect.left,dy=target.rect.top-source.rect.top;
+        const animation=ghost.animate([{transform:"translate3d(0,0,0) scale(1)",opacity:1},{transform:"translate3d("+dx+"px,"+dy+"px,0) scale(1)",opacity:1}],{duration:190,easing:"cubic-bezier(.22,.75,.25,1)",fill:"forwards"});
+        animation.onfinish=()=>{ghost.remove();target.tile.animate([{opacity:0,transform:"scale(.96)"},{opacity:1,transform:"scale(1)"}],{duration:90,easing:"ease-out"});};
+      });
+    }
     function start2048(){grid2048=Array.from({length:4},()=>Array(4).fill(0));score2048=0;gameOver2048=false;won2048=false;touch2048=null;addTile2048();addTile2048();$("message2048").textContent="Swipe the board, use arrow keys, or tap the arrows.";draw2048();}
     function canMove2048(){return grid2048.some(row=>row.includes(0))||grid2048.some((row,r)=>row.some((v,c)=>v&&(row[c+1]===v||(grid2048[r+1]&&grid2048[r+1][c]===v))));}
     function move2048(direction){
       if(gameOver2048||!["left","right","up","down"].includes(direction))return;
-      const before=JSON.stringify(grid2048),vertical=direction==="up"||direction==="down",rows=vertical?grid2048[0].map((_,c)=>grid2048.map(row=>row[c])):grid2048.map(row=>row.slice());
+      const before=JSON.stringify(grid2048),previousTiles=capture2048Tiles(),vertical=direction==="up"||direction==="down",rows=vertical?grid2048[0].map((_,c)=>grid2048.map(row=>row[c])):grid2048.map(row=>row.slice());
       if(direction==="right"||direction==="down")rows.forEach(row=>row.reverse());
       let gained=0;
       rows.forEach(row=>{const values=row.filter(Boolean),merged=[];for(let i=0;i<values.length;i++){if(values[i]===values[i+1]){const doubled=values[i]*2;merged.push(doubled);gained+=doubled;i++;}else merged.push(values[i]);}while(merged.length<4)merged.push(0);row.splice(0,4,...merged);});
@@ -1426,6 +1442,7 @@
       else if(!canMove2048()){gameOver2048=true;$("message2048").textContent="no more moves — your score is safe. start a new game? ♡";}
       else if(!won2048)$("message2048").textContent=gained?"nice merge! +"+gained+" points ♡":"keep going ♡";
       draw2048();
+      glide2048Tiles(previousTiles);
     }
     document.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)&&state.view==="2048"){e.preventDefault();move2048(({ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"})[e.key]);}});
     board2048.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;touch2048={x:e.clientX,y:e.clientY,id:e.pointerId};try{board2048.setPointerCapture(e.pointerId);}catch(err){}});
