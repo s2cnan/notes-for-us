@@ -402,6 +402,15 @@
       .section-head h2 { font-size: 18px; }
     }
 
+    .game-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .game-library-card{min-width:0;text-align:left;padding:20px;border:1px solid rgba(255,255,255,.85);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(255,224,237,.58));backdrop-filter:blur(20px);box-shadow:var(--shadow);color:var(--text);display:flex;flex-direction:column;gap:8px}
+    .game-library-card:active{transform:scale(.98)}.game-library-card strong{font-size:17px}.game-library-card small{font-size:12px;color:var(--muted);line-height:1.5}.game-library-icon{font-size:35px}
+    .board-2048{width:min(100%,410px);aspect-ratio:1;margin:20px auto 12px;padding:9px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-radius:22px;background:rgba(202,143,169,.22);border:1px solid rgba(255,255,255,.9);touch-action:none;user-select:none}
+    .tile-2048{display:grid;place-items:center;min-width:0;border-radius:13px;background:rgba(255,255,255,.48);font-size:clamp(18px,5vw,30px);font-weight:850;color:#87566d;box-shadow:inset 0 1px 2px rgba(255,255,255,.9)}
+    .tile-2048[data-value="2"]{background:#fff0f5}.tile-2048[data-value="4"]{background:#ffe0eb}.tile-2048[data-value="8"]{background:#ffc5dc}.tile-2048[data-value="16"]{background:#ffaacb}.tile-2048[data-value="32"]{background:#f58eb8;color:white}.tile-2048[data-value="64"]{background:#e978a8;color:white}.tile-2048[data-value="128"],.tile-2048[data-value="256"]{background:linear-gradient(145deg,#f5b8d0,#d77aa4);color:white}.tile-2048[data-value="512"],.tile-2048[data-value="1024"],.tile-2048[data-value="2048"]{background:linear-gradient(145deg,#d879a2,#a84f7b);color:white}
+    .game-pad{display:none;justify-content:center;margin-top:12px}.game-pad>div{display:flex;gap:8px}.game-pad button{min-width:48px;font-size:20px}
+    @media(max-width:680px){.game-library{grid-template-columns:1fr 1fr}.game-library-card{padding:15px}.game-pad{display:flex}}
+    @media(max-width:380px){.board-2048{gap:5px;padding:6px}.tile-2048{border-radius:9px}}
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; }
     }
@@ -463,7 +472,7 @@
         
         <div class="side-label">library</div>
         <button class="nav-item" data-view="books">📖 our books</button>
-          <button class="nav-item" data-view="game">🧩 pink blocks</button>
+          <button class="nav-item" data-view="games">🎮 games</button>
 
         <div class="side-label">your folders</div>
         <div id="folderList" class="folder-list"></div>
@@ -569,8 +578,15 @@
 
           <div id="bookGrid" class="note-grid"></div>
         </div>
+        <div id="gamesPage" class="hidden">
+          <div class="section-head"><div><h2>our little games ♡</h2><p>pick a game and take a tiny break together.</p></div></div>
+          <div class="game-library">
+            <button class="game-library-card" data-view="block"><span class="game-library-icon">🧩</span><strong>block bloom</strong><small>fit the pink pieces · personal best</small></button>
+            <button class="game-library-card" data-view="2048"><span class="game-library-icon">🔢</span><strong>2048</strong><small>merge the tiles · reach 2048</small></button>
+          </div>
+        </div>
         <div id="gamePage" class="hidden">
-          <div class="section-head"><div><h2>pink blocks ♡</h2><p>a little glassy puzzle break, just for us.</p></div></div>
+          <div class="section-head"><div><h2>pink blocks ♡</h2><p>a little glassy puzzle break, just for us.</p></div><button class="btn btn-light btn-small" data-view="games">← all games</button></div>
           <section class="game-shell">
             <div class="game-top"><div><h2 style="margin:0 0 4px">block bloom</h2><p class="subtitle" style="margin:0">fill a line to make it bloom.</p></div>
               <div class="game-stats"><div class="game-stat"><strong id="blockScore">0</strong><span>score</span></div><div class="game-stat"><strong id="blockBest">0</strong><span>personal best</span></div></div>
@@ -580,6 +596,18 @@
             <div id="blockTray" class="piece-tray"></div>
             <div class="game-actions"><button class="btn btn-light btn-small" id="blockRestart">↻ new game</button></div>
             
+          </section>
+        </div>
+        <div id="game2048Page" class="hidden">
+          <div class="section-head"><div><h2>2048 ♡</h2><p>slide matching tiles together and reach 2048.</p></div><button class="btn btn-light btn-small" data-view="games">← all games</button></div>
+          <section class="game-shell">
+            <div class="game-top"><div><h2 style="margin:0 0 4px">pink 2048</h2><p class="subtitle" style="margin:0">a soft little number puzzle.</p></div>
+              <div class="game-stats"><div class="game-stat"><strong id="score2048">0</strong><span>score</span></div><div class="game-stat"><strong id="best2048">0</strong><span>personal best</span></div></div>
+            </div>
+            <div id="board2048" class="board-2048" role="grid" aria-label="2048 game board"></div>
+            <p class="game-help" id="message2048">Use the arrow keys or swipe to slide the tiles.</p>
+            <div class="game-actions"><button class="btn btn-light btn-small" id="restart2048">↻ new game</button></div>
+            <div class="game-pad"><div><button class="btn btn-light" data-move="up">↑</button><button class="btn btn-light" data-move="left">←</button><button class="btn btn-light" data-move="down">↓</button><button class="btn btn-light" data-move="right">→</button></div></div>
           </section>
         </div>
       </main>
@@ -720,13 +748,16 @@
     }
 
     function updatePageVisibility() {
-      $("notesPage").classList.toggle("hidden", state.view === "books" || state.view === "game");
+      const gameViews = ["games", "block", "2048"];
+      $("notesPage").classList.toggle("hidden", state.view === "books" || gameViews.includes(state.view));
       $("booksPage").classList.toggle("hidden", state.view !== "books");
-      $("gamePage").classList.toggle("hidden", state.view !== "game");
+      $("gamesPage").classList.toggle("hidden", state.view !== "games");
+      $("gamePage").classList.toggle("hidden", state.view !== "block");
+      $("game2048Page").classList.toggle("hidden", state.view !== "2048");
       if (state.view === "books") {
         $("newBookButton").classList.toggle("hidden", !canEdit());
         renderBooks();
-      } else if (state.view !== "game") {
+      } else if (!gameViews.includes(state.view)) {
         renderFolders();
         renderNotes();
       }
@@ -1364,6 +1395,20 @@
     document.addEventListener("pointerup",endBlockPointer);
     document.addEventListener("pointercancel",e=>{if(blockPointer&&e.pointerId===blockPointer.id){clearBlockDrag();blockPointer=null;blockDragIndex=-1;}});
     blockEl("blockRestart").addEventListener("click",startBlockGame);startBlockGame();
+
+    // Pink 2048 — swipe/keyboard controls and per-device personal best.
+    let grid2048,score2048=0,best2048=Number(localStorage.getItem("pink_2048_best")||0),touch2048=null;
+    const board2048=$("board2048");
+    function addTile2048(){const empty=[];grid2048.forEach((row,r)=>row.forEach((v,c)=>{if(!v)empty.push([r,c]);}));if(!empty.length)return;const [r,c]=empty[Math.floor(Math.random()*empty.length)];grid2048[r][c]=Math.random()<.9?2:4;}
+    function draw2048(){board2048.innerHTML="";grid2048.forEach(row=>row.forEach(value=>{const tile=document.createElement("div");tile.className="tile-2048";tile.setAttribute("role","gridcell");tile.dataset.value=value||"";tile.textContent=value||"";board2048.appendChild(tile);}));$("score2048").textContent=score2048;$("best2048").textContent=best2048;}
+    function start2048(){grid2048=Array.from({length:4},()=>Array(4).fill(0));score2048=0;addTile2048();addTile2048();$("message2048").textContent="Use the arrow keys or swipe to slide the tiles.";draw2048();}
+    function canMove2048(dir){const copy=grid2048.map(row=>row.slice()),vertical=dir==="up"||dir==="down";const rows=vertical?copy[0].map((_,c)=>copy.map(row=>row[c])):copy;if(dir==="right"||dir==="down")rows.forEach(row=>row.reverse());return rows.some(row=>{const a=row.filter(Boolean);return row.includes(0)||a.some((v,i)=>v===a[i+1]);});}
+    function move2048(direction){const before=JSON.stringify(grid2048),vertical=direction==="up"||direction==="down";const rows=vertical?grid2048[0].map((_,c)=>grid2048.map(row=>row[c])):grid2048.map(row=>row.slice());if(direction==="right"||direction==="down")rows.forEach(row=>row.reverse());rows.forEach(row=>{const a=row.filter(Boolean),merged=[];for(let i=0;i<a.length;i++){if(a[i]===a[i+1]){merged.push(a[i]*2);score2048+=a[i]*2;i++;}else merged.push(a[i]);}while(merged.length<4)merged.push(0);row.splice(0,4,...merged);});if(direction==="right"||direction==="down")rows.forEach(row=>row.reverse());grid2048=vertical?rows[0].map((_,c)=>rows.map(row=>row[c])):rows;if(JSON.stringify(grid2048)===before)return;addTile2048();best2048=Math.max(best2048,score2048);localStorage.setItem("pink_2048_best",String(best2048));draw2048();if(grid2048.some(row=>row.includes(2048)))$("message2048").textContent="you made 2048! that's amazing ♡";else if(!["left","right","up","down"].some(canMove2048))$("message2048").textContent="no more moves — start a new game ♡";}
+    document.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)&&state.view==="2048"){e.preventDefault();move2048(({ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"})[e.key]);}});
+    board2048.addEventListener("pointerdown",e=>{touch2048={x:e.clientX,y:e.clientY};});
+    board2048.addEventListener("pointerup",e=>{if(!touch2048)return;const dx=e.clientX-touch2048.x,dy=e.clientY-touch2048.y;touch2048=null;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;move2048(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));});
+    document.querySelectorAll("[data-move]").forEach(button=>button.addEventListener("click",()=>move2048(button.dataset.move)));
+    $("restart2048").addEventListener("click",start2048);start2048();
 
     updateTimeTogether(); 
     setInterval(updateTimeTogether, 1000);
