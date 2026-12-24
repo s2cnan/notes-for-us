@@ -1342,13 +1342,19 @@
     },{passive:false});
     function getBlockDropCell(x,y,index){
       const board=blockEl("blockBoard"),shape=blockPieces[index];if(!shape)return null;
-      const rect=board.getBoundingClientRect();if(x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return null;
-      const first=board.querySelector(".glass-cell");if(!first)return null;
-      const cellRect=first.getBoundingClientRect();const styles=getComputedStyle(board);const gap=parseFloat(styles.columnGap)||0;
-      const step=cellRect.width+gap;const col=Math.max(0,Math.min(7,Math.floor((x-rect.left-parseFloat(styles.paddingLeft||0))/step)));
-      const rowGap=parseFloat(styles.rowGap)||gap;const rowStep=cellRect.height+rowGap;
-      const row=Math.max(0,Math.min(7,Math.floor((y-rect.top-parseFloat(styles.paddingTop||0))/rowStep)));
-      return canPlaceBlock(shape,row,col)?{r:row,c:col}:null;
+      const rect=board.getBoundingClientRect();if(x<rect.left-18||x>rect.right+18||y<rect.top-18||y>rect.bottom+18)return null;
+      const cells=[...board.querySelectorAll(".glass-cell")];if(!cells.length)return null;
+      let nearest=null,best=Infinity;
+      // Treat the finger position as the top-left anchor of the piece, then snap
+      // to the closest legal grid cell. Small gaps between squares are valid drop areas.
+      for(const cell of cells){
+        const row=Number(cell.dataset.row),col=Number(cell.dataset.col);
+        if(!canPlaceBlock(shape,row,col))continue;
+        const r=cell.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+        const dx=x-cx,dy=y-cy,d=dx*dx+dy*dy;
+        if(d<best){best=d;nearest={r:row,c:col};}
+      }
+      return nearest;
     }
     function endBlockPointer(e){
       if(!blockPointer||e.pointerId!==blockPointer.id)return;
