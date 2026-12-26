@@ -644,6 +644,32 @@
           <div class="section-head"><div><h2>2048 ♡</h2><p>slide matching tiles together and reach 2048.</p></div><button class="bttatus" aria-live="polite"></div>
 
   <!-- FIRESTORE ONLY (STORAGE REMOVED TO AVOID BILLING/UPGRADE ISSUES) -->
+  <!-- Independent relationship timer: it keeps working even if Firebase/module code fails. -->
+  <script>
+    (() => {
+      const start = new Date(2025, 4, 19, 0, 0, 0).getTime();
+      const update = () => {
+        const elapsed = Math.max(0, Date.now() - start);
+        const totalSeconds = Math.floor(elapsed / 1000);
+        const values = {
+          days: Math.floor(totalSeconds / 86400).toLocaleString(),
+          hours: String(Math.floor(totalSeconds / 3600) % 24).padStart(2, "0"),
+          minutes: String(Math.floor(totalSeconds / 60) % 60).padStart(2, "0"),
+          seconds: String(totalSeconds % 60).padStart(2, "0")
+        };
+        for (const [id, value] of Object.entries(values)) {
+          const node = document.getElementById(id);
+          if (node) node.textContent = value;
+        }
+      };
+      update();
+      window.setInterval(update, 1000);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) update();
+      });
+    })();
+  </script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
