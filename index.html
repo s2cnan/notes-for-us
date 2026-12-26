@@ -1424,96 +1424,150 @@
     blockEl("blockRestart").addEventListener("click",startBlockGame);startBlockGame();
 
 
-    // Pink Hop — lightweight canvas platform jumper with responsive touch controls.
+    // Pink Hop — responsive, reachable platform-jumping game.
     (() => {
       const canvas = $("doodleCanvas"), ctx = canvas.getContext("2d");
       const stage = canvas.parentElement, overlay = $("doodleOverlay");
       const scoreEl = $("doodleScore"), bestEl = $("doodleBest");
-      let W=360,H=520,dpr=1,raf=0,last=0,running=false,gameOver=false;
-      let player, platforms, particles, cameraY=0,score=0,best=Number(localStorage.getItem("pink_hop_best")||0),direction=0,elapsed=0;
+      let W=360,H=520,dpr=1,raf=0,last=0,running=false;
+      let player=null,platforms=[],particles=[],cameraY=0,score=0;
+      let best=Number(localStorage.getItem("pink_hop_best")||0),direction=0,elapsed=0;
       bestEl.textContent=best;
       const rand=(a,b)=>a+Math.random()*(b-a);
+      const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
       function resizeDoodleCanvas(){
-        const rect=stage.getBoundingClientRect(); if(!rect.width||!rect.height)return;
-        W=rect.width;H=rect.height;dpr=Math.min(window.devicePixelRatio||1,2);
+        const rect=stage.getBoundingClientRect();
+        if(!rect.width||!rect.height)return;
+        const oldW=W; W=rect.width; H=rect.height;
+        dpr=Math.min(window.devicePixelRatio||1,2);
         canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
         ctx.setTransform(dpr,0,0,dpr,0,0);
-        if(!running&&!player)drawDoodle();
+        if(player && oldW>0 && oldW!==W) player.x=clamp(player.x/oldW*W,player.r,W-player.r);
+        if(!running)drawDoodle();
       }
       window.addEventListener("resize",resizeDoodleCanvas,{passive:true});
-      function makePlatform(y,x){
-        const width=rand(58,88);
-        return {x:x??rand(8,Math.max(9,W-width-8)),y,w:width,h:13,phase:rand(0,6.28),type:Math.random()<.13?"cloud":"normal"};
+
+      function makePlatform(y,centerX){
+        const w=rand(66,88),x=clamp(centerX-w/2+rand(-82,82),7,W-w-7);
+        return {x,y,w,h:13,type:Math.random()<.15?"cloud":"normal",phase:rand(0,6.28)};
       }
       function startDoodle(){
         cancelAnimationFrame(raf);resizeDoodleCanvas();
-        score=0;cameraY=0;elapsed=0;gameOver=false;direction=0;
-        player={x:W/2,y:H-105,vx:0,vy:-8.7,r:17};
-        platforms=[makePlatform(H-55,W/2-39)];
-        for(let i=1;i<10;i++)platforms.push(makePlatform(H-55-i*66));
+        score=0;cameraY=0;elapsed=0;direction=0;
+        player={x:W/2,y:H-105,prevY:H-105,vx:0,vy:-8.8,r:17};
+        const firstY=H-55,first=makePlatform(firstY,W/2);
+        first.x=clamp(W/2-40,7,W-first.w-7);
+        platforms=[first];
+        let y=firstY,center=first.x+first.w/2;
+        for(let i=0;i<10;i++){
+          y-=rand(65,76);
+          const p=makePlatform(y,center);platforms.push(p);center=p.x+p.w/2;
+        }
         particles=[];running=true;overlay.classList.add("hidden");scoreEl.textContent="0";
         last=performance.now();raf=requestAnimationFrame(loopDoodle);
       }
-      function rounded(x,y,w,h,r){
-        ctx.beginPath();ctx.roundRect(x,y,w,h,r);
-      }
+      function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
       function drawDoodle(){
         ctx.clearRect(0,0,W,H);
-        const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#fff5fa");bg.addColorStop(.55,"#f9e5f0");bg.addColorStop(1,"#f4e7f8");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-        for(let i=0;i<16;i++){
+        const bg=ctx.createLinearGradient(0,0,W,H);
+        bg.addColorStop(0,"#fff5fa");bg.addColorStop(.55,"#f9e5f0");bg.addColorStop(1,"#f4e7f8");
+        ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+        for(let i=0;i<18;i++){
           const x=(i*97+23)%W,y=((i*137+37+cameraY*.22)%(H+30))-15;
-          ctx.globalAlpha=.24+.18*Math.sin(elapsed*.7+i);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x,y,1.5+(i%3),0,Math.PI*2);ctx.fill();
-        }ctx.globalAlpha=1;
-        // distant soft cloud puffs
-        for(let i=0;i<5;i++){const x=(i*103+((cameraY*.12)%110))%(W+100)-35,y=70+i*103;ctx.fillStyle="rgba(255,255,255,.32)";ctx.beginPath();ctx.ellipse(x,y,35,10,0,0,Math.PI*2);ctx.fill();}
+          ctx.globalAlpha=.2+.16*Math.sin(elapsed*.7+i);ctx.fillStyle="#fff";
+          ctx.beginPath();ctx.arc(x,y,1.5+(i%3),0,Math.PI*2);ctx.fill();
+        }
+        ctx.globalAlpha=1;
+        for(let i=0;i<5;i++){
+          const x=(i*103+((cameraY*.12)%110)+W+100)%(W+100)-35,y=70+i*103;
+          ctx.fillStyle="rgba(255,255,255,.32)";ctx.beginPath();ctx.ellipse(x,y,35,10,0,0,Math.PI*2);ctx.fill();
+        }
         platforms.forEach(p=>{
-          const y=p.y-cameraY;if(y<-30||y>H+20)return;
+          const sy=p.y-cameraY;if(sy<-30||sy>H+20)return;
           ctx.save();ctx.shadowColor="rgba(190,105,146,.22)";ctx.shadowBlur=12;ctx.shadowOffsetY=5;
-          const g=ctx.createLinearGradient(p.x,y,p.x,y+p.h);g.addColorStop(0,"rgba(255,255,255,.98)");g.addColorStop(.42,p.type==="cloud"?"#f8cce0":"#f6c5dc");g.addColorStop(1,p.type==="cloud"?"#d9a8d0":"#d98daf");
-          rounded(p.x,y,p.w,p.h,8);ctx.fillStyle=g;ctx.fill();ctx.shadowColor="transparent";ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=1.5;ctx.stroke();
-          ctx.fillStyle="rgba(255,255,255,.68)";rounded(p.x+7,y+2,p.w-14,3,3);ctx.fill();ctx.restore();
-          if(p.type==="cloud"){ctx.fillStyle="rgba(255,255,255,.8)";ctx.font="10px sans-serif";ctx.fillText("✦",p.x+p.w/2-3,y-3);}
+          const g=ctx.createLinearGradient(p.x,sy,p.x,sy+p.h);
+          g.addColorStop(0,"rgba(255,255,255,.98)");g.addColorStop(.42,p.type==="cloud"?"#f8cce0":"#f6c5dc");g.addColorStop(1,p.type==="cloud"?"#d9a8d0":"#d98daf");
+          rounded(p.x,sy,p.w,p.h,8);ctx.fillStyle=g;ctx.fill();ctx.shadowColor="transparent";
+          ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=1.5;ctx.stroke();
+          ctx.fillStyle="rgba(255,255,255,.68)";rounded(p.x+7,sy+2,p.w-14,3,3);ctx.fill();ctx.restore();
+          if(p.type==="cloud"){ctx.fillStyle="rgba(255,255,255,.85)";ctx.font="10px sans-serif";ctx.fillText("✦",p.x+p.w/2-3,sy-3);}
         });
         if(player){
           const x=player.x,y=player.y-cameraY;
-          ctx.save();ctx.translate(x,y);ctx.rotate(Math.max(-.22,Math.min(.22,player.vx*.025)));
+          ctx.save();ctx.translate(x,y);ctx.rotate(clamp(player.vx*.025,-.22,.22));
           ctx.shadowColor="rgba(207,105,151,.3)";ctx.shadowBlur=17;ctx.shadowOffsetY=7;
-          const body=ctx.createRadialGradient(-7,-9,2,0,0,23);body.addColorStop(0,"#fff");body.addColorStop(.38,"#ffd9e8");body.addColorStop(1,"#e987b1");
+          const body=ctx.createRadialGradient(-7,-9,2,0,0,23);
+          body.addColorStop(0,"#fff");body.addColorStop(.38,"#ffd9e8");body.addColorStop(1,"#e987b1");
           ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(0,0,17,19,0,0,Math.PI*2);ctx.fill();
           ctx.shadowColor="transparent";ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=2;ctx.stroke();
           ctx.fillStyle="#75485f";ctx.beginPath();ctx.arc(-6,-2,1.8,0,Math.PI*2);ctx.arc(6,-2,1.8,0,Math.PI*2);ctx.fill();
           ctx.fillStyle="rgba(226,116,158,.55)";ctx.beginPath();ctx.ellipse(-10,5,3,2,0,0,Math.PI*2);ctx.ellipse(10,5,3,2,0,0,Math.PI*2);ctx.fill();
-          ctx.strokeStyle="#a85e7e";ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,4,3,0,Math.PI);ctx.stroke();
-          ctx.restore();
+          ctx.strokeStyle="#a85e7e";ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,4,3,0,Math.PI);ctx.stroke();ctx.restore();
         }
-        particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y-cameraY,p.size,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
+        particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y-cameraY,p.size,0,Math.PI*2);ctx.fill();});
+        ctx.globalAlpha=1;
       }
-      function burst(x,y){for(let i=0;i<9;i++)particles.push({x:x+rand(-8,8),y:y+rand(-5,5),vx:rand(-2.5,2.5),vy:rand(-3,1),life:1,size:rand(2,4),color:Math.random()>.5?"#fff":"#f19abd"});}
-      function endDoodle(){running=false;gameOver=true;best=Math.max(best,score);localStorage.setItem("pink_hop_best",String(best));bestEl.textContent=best;overlay.innerHTML='<div class="doodle-start-card"><div class="doodle-flower">♡</div><h3>soft landing!</h3><p>You reached <strong>'+score+'</strong> points. One more try?</p><button class="btn btn-primary" id="doodleAgain">hop again ♡</button></div>';overlay.classList.remove("hidden");$("doodleAgain").addEventListener("click",startDoodle);}
+      function burst(x,y){
+        for(let i=0;i<9;i++)particles.push({x:x+rand(-8,8),y:y+rand(-5,5),vx:rand(-2.5,2.5),vy:rand(-3,1),life:1,size:rand(2,4),color:Math.random()>.5?"#fff":"#f19abd"});
+      }
+      function endDoodle(){
+        running=false;best=Math.max(best,score);localStorage.setItem("pink_hop_best",String(best));bestEl.textContent=best;
+        overlay.innerHTML='<div class="doodle-start-card"><div class="doodle-flower">♡</div><h3>soft landing!</h3><p>You reached <strong>'+score+'</strong> points. One more try?</p><button class="btn btn-primary" id="doodleAgain">hop again ♡</button></div>';
+        overlay.classList.remove("hidden");$("doodleAgain").addEventListener("click",startDoodle);
+      }
       function loopDoodle(now){
-        if(!running)return;const dt=Math.min((now-last)/16.67,2);last=now;elapsed+=dt/60;
-        player.vx+=(direction*0.72-player.vx*.14)*dt;player.x+=player.vx*dt;player.y+=player.vy*dt;player.vy+=.32*dt;
-        if(player.x<-player.r)player.x=W+player.r;if(player.x>W+player.r)player.x=-player.r;
-        if(player.vy>0){for(const p of platforms){const py=p.y-cameraY;if(player.x+9>p.x&&player.x-9<p.x+p.w&&player.y+player.r>=p.y&&player.y+player.r<=p.y+17&&player.vy>0){player.vy=-9.1;burst(player.x,player.y+player.r);break;}}}
-        const target=player.y-H*.43;if(target<cameraY)cameraY+=(target-cameraY)*.12;
-        score=Math.max(score,Math.floor(Math.max(0,-cameraY)/9));scoreEl.textContent=score;
-        const highest=Math.min(...platforms.map(p=>p.y));
-        while(highest-cameraY> -80 && platforms.length<14)platforms.push(makePlatform(Math.min(...platforms.map(p=>p.y))-rand(55,78)));
-        platforms=platforms.filter(p=>p.y-cameraY<H+40);
-        particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.08*dt;p.life-=.035*dt;});particles=particles.filter(p=>p.life>0);
+        if(!running)return;
+        const dt=Math.min((now-last)/16.667,1.8);last=now;elapsed+=dt/60;
+        player.prevY=player.y;
+        player.vx+=(direction*0.78-player.vx*.16)*dt;
+        player.x+=player.vx*dt;player.y+=player.vy*dt;player.vy+=.32*dt;
+        if(player.x<-player.r)player.x=W+player.r;
+        if(player.x>W+player.r)player.x=-player.r;
+
+        // Land only when descending across a platform's top surface.
+        if(player.vy>0){
+          for(const p of platforms){
+            const overlaps=player.x+11>p.x&&player.x-11<p.x+p.w;
+            const crossed=player.prevY+player.r<=p.y+3&&player.y+player.r>=p.y;
+            if(overlaps&&crossed){player.y=p.y-player.r;player.vy=-9.25;burst(player.x,player.y+player.r);break;}
+          }
+        }
+
+        const target=player.y-H*.43;
+        if(target<cameraY)cameraY+=(target-cameraY)*.16;
+        score=Math.max(score,Math.floor(Math.max(0,-cameraY)/8));
+        scoreEl.textContent=score;
+
+        // Keep a reachable chain of platforms above the camera.
+        let top=platforms.reduce((v,p)=>Math.min(v,p.y),Infinity);
+        while(top-cameraY>-95){
+          const previous=platforms.reduce((bestP,p)=>p.y<bestP.y?p:bestP,platforms[0]);
+          const nextY=top-rand(65,76),next=makePlatform(nextY,previous.x+previous.w/2);
+          platforms.push(next);top=nextY;
+        }
+        platforms=platforms.filter(p=>p.y-cameraY<H+55);
+        particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.08*dt;p.life-=.035*dt;});
+        particles=particles.filter(p=>p.life>0);
         drawDoodle();
         if(player.y-cameraY>H+35){endDoodle();return;}
         raf=requestAnimationFrame(loopDoodle);
       }
-      $("doodleStart").addEventListener("click",startDoodle);$("doodleRestart").addEventListener("click",startDoodle);
+      $("doodleStart").addEventListener("click",startDoodle);
+      $("doodleRestart").addEventListener("click",startDoodle);
       document.querySelectorAll("[data-doodle-dir]").forEach(btn=>{
-        const set=()=>{direction=Number(btn.dataset.doodleDir);};
-        const clear=()=>{if(direction===Number(btn.dataset.doodleDir))direction=0;};
-        btn.addEventListener("pointerdown",e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);set();});
-        ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>btn.addEventListener(ev,clear));
+        const value=Number(btn.dataset.doodleDir);
+        btn.addEventListener("pointerdown",e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);direction=value;});
+        ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>btn.addEventListener(ev,()=>{if(direction===value)direction=0;}));
       });
-      window.addEventListener("keydown",e=>{if(["ArrowLeft","a","A"].includes(e.key)){direction=-1;e.preventDefault();}if(["ArrowRight","d","D"].includes(e.key)){direction=1;e.preventDefault();}});
-      window.addEventListener("keyup",e=>{if(["ArrowLeft","a","A"].includes(e.key)&&direction<0)direction=0;if(["ArrowRight","d","D"].includes(e.key)&&direction>0)direction=0;});
+      window.addEventListener("keydown",e=>{
+        if(["ArrowLeft","a","A"].includes(e.key)){direction=-1;e.preventDefault();}
+        if(["ArrowRight","d","D"].includes(e.key)){direction=1;e.preventDefault();}
+      });
+      window.addEventListener("keyup",e=>{
+        if(["ArrowLeft","a","A"].includes(e.key)&&direction<0)direction=0;
+        if(["ArrowRight","d","D"].includes(e.key)&&direction>0)direction=0;
+      });
       resizeDoodleCanvas();drawDoodle();
     })();
 
