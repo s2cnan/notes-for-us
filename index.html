@@ -590,7 +590,6 @@
           <div class="section-head"><div><h2>our little games ♡</h2><p>pick a game and take a tiny break together.</p></div></div>
           <div class="game-library">
             <button class="game-library-card" data-view="block"><span class="game-library-icon">🧩</span><strong>block bloom</strong><small>fit the pink pieces · personal best</small></button>
-            <button class="game-library-card" data-view="2048"><span class="game-library-icon">🔢</span><strong>2048</strong><small>merge the tiles · reach 2048</small></button>
           </div>
         </div>
         <div id="gamePage" class="hidden">
@@ -607,24 +606,7 @@
           </section>
         </div>
         <div id="game2048Page" class="hidden">
-          <div class="section-head"><div><h2>2048 ♡</h2><p>slide matching tiles together and reach 2048.</p></div><button class="btn btn-light btn-small" data-view="games">← all games</button></div>
-          <section class="game-shell">
-            <div class="game-top"><div><h2 style="margin:0 0 4px">pink 2048</h2><p class="subtitle" style="margin:0">a soft little number puzzle.</p></div>
-              <div class="game-stats"><div class="game-stat"><strong id="score2048">0</strong><span>score</span></div><div class="game-stat"><strong id="best2048">0</strong><span>personal best</span></div></div>
-            </div>
-            <div id="board2048" class="board-2048" role="grid" aria-label="2048 game board"></div>
-            <p class="game-help" id="message2048">Use the arrow keys or swipe to slide the tiles.</p>
-            <div class="game-actions"><button class="btn btn-light btn-small" id="restart2048">↻ new game</button></div>
-            <div class="game-pad"><div><button class="btn btn-light" data-move="up">↑</button><button class="btn btn-light" data-move="left">←</button><button class="btn btn-light" data-move="down">↓</button><button class="btn btn-light" data-move="right">→</button></div></div>
-          </section>
-        </div>
-      </main>
-    </div>
-
-    <footer class="footer">a small collection of us, one note at a time ♡</footer>
-  </section>
-
-  <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+          <div class="section-head"><div><h2>2048 ♡</h2><p>slide matching tiles together and reach 2048.</p></div><button class="bttatus" aria-live="polite"></div>
 
   <!-- FIRESTORE ONLY (STORAGE REMOVED TO AVOID BILLING/UPGRADE ISSUES) -->
   <script type="module">
@@ -1403,113 +1385,6 @@
     document.addEventListener("pointerup",endBlockPointer);
     document.addEventListener("pointercancel",e=>{if(blockPointer&&e.pointerId===blockPointer.id){clearBlockDrag();blockPointer=null;blockDragIndex=-1;}});
     blockEl("blockRestart").addEventListener("click",startBlockGame);startBlockGame();
-
-    // Pink 2048 — smooth input, correct scoring, and per-device personal best.
-    let grid2048,score2048=0,best2048=Number(localStorage.getItem("pink_2048_best")||0),touch2048=null,gameOver2048=false,won2048=false;
-    const board2048=$("board2048");
-    function addTile2048(){const empty=[];grid2048.forEach((row,r)=>row.forEach((v,c)=>{if(!v)empty.push([r,c]);}));if(!empty.length){lastSpawn2048=-1;return;}const [r,c]=empty[Math.floor(Math.random()*empty.length)];grid2048[r][c]=Math.random()<.9?2:4;lastSpawn2048=r*4+c;}
-    let lastSpawn2048=-1;
-    function draw2048(){board2048.innerHTML="";grid2048.forEach((row,r)=>row.forEach((value,c)=>{const index=r*4+c,tile=document.createElement("div");tile.className="tile-2048"+(value&&index===lastSpawn2048?" tile-pop":"");tile.setAttribute("role","gridcell");tile.dataset.value=value||"";tile.textContent=value||"";board2048.appendChild(tile);}));lastSpawn2048=-1;$("score2048").textContent=score2048;$("best2048").textContent=best2048;board2048.classList.toggle("is-over",gameOver2048);}
-    function capture2048Tiles(){
-      return [...board2048.children].map((tile,index)=>({
-        value:Number(tile.dataset.value)||0,
-        rect:tile.getBoundingClientRect(),
-        clone:Number(tile.dataset.value)>0?tile.cloneNode(true):null
-      }));
-    }
-    let animating2048=false,queuedMove2048=null;
-    function glide2048Tiles(previous,moves){
-      const arrivals=new Map();
-      let remaining=moves.length;
-      animating2048=remaining>0;
-      const finishMove=()=>{
-        remaining--;
-        if(remaining>0)return;
-        animating2048=false;
-        if(queuedMove2048){const next=queuedMove2048;queuedMove2048=null;move2048(next);}
-      };
-      if(!remaining)return;
-      moves.forEach(move=>{
-        const source=previous[move.from],target=board2048.children[move.to];
-        if(!source?.clone||!target){finishMove();return;}
-        if(!arrivals.has(move.to))arrivals.set(move.to,{tile:target,pending:0});
-        arrivals.get(move.to).pending++;
-        target.style.opacity="0";
-        const ghost=source.clone;
-        ghost.className="tile-2048";
-        ghost.style.cssText+=";position:fixed!important;left:"+source.rect.left+"px;top:"+source.rect.top+"px;width:"+source.rect.width+"px;height:"+source.rect.height+"px;margin:0;z-index:10000;pointer-events:none;opacity:1;transform:translate3d(0,0,0);";
-        document.body.appendChild(ghost);
-        const rect=target.getBoundingClientRect();
-        const dx=rect.left-source.rect.left,dy=rect.top-source.rect.top;
-        const animation=ghost.animate([
-          {transform:"translate3d(0,0,0)"},
-          {transform:"translate3d("+dx+"px,"+dy+"px,0)"}
-        ],{duration:235,easing:"cubic-bezier(.22,.72,.18,1)",fill:"forwards"});
-        animation.onfinish=()=>{
-          ghost.remove();
-          const arrival=arrivals.get(move.to);
-          if(arrival){
-            arrival.pending--;
-            if(arrival.pending===0){
-              arrival.tile.style.opacity="";
-              arrival.tile.animate(
-                [{transform:"translateZ(0) scale(.92)",filter:"brightness(1.12)"},{transform:"translateZ(0) scale(1)",filter:"brightness(1)"}],
-                {duration:145,easing:"cubic-bezier(.2,.8,.2,1)"}
-              );
-            }
-          }
-          finishMove();
-        };
-        animation.oncancel=()=>{ghost.remove();finishMove();};
-      });
-    }
-    function start2048(){grid2048=Array.from({length:4},()=>Array(4).fill(0));score2048=0;gameOver2048=false;won2048=false;touch2048=null;queuedMove2048=null;animating2048=false;addTile2048();addTile2048();$("message2048").textContent="Swipe the board, use arrow keys, or tap the arrows.";draw2048();}
-    function canMove2048(){return grid2048.some(row=>row.includes(0))||grid2048.some((row,r)=>row.some((v,c)=>v&&(row[c+1]===v||(grid2048[r+1]&&grid2048[r+1][c]===v))));}
-    function move2048(direction){
-      if(!["left","right","up","down"].includes(direction)||gameOver2048)return;
-      if(animating2048){queuedMove2048=direction;return;}
-      const before=JSON.stringify(grid2048),previousTiles=capture2048Tiles();
-      const next=Array.from({length:4},()=>Array(4).fill(0)),moves=[];
-      let gained=0;
-      for(let line=0;line<4;line++){
-        const coords=[];
-        for(let step=0;step<4;step++){
-          let r,c;
-          if(direction==="left"){r=line;c=step;}
-          else if(direction==="right"){r=line;c=3-step;}
-          else if(direction==="up"){r=step;c=line;}
-          else{r=3-step;c=line;}
-          coords.push([r,c]);
-        }
-        const tiles=coords.map(([r,c])=>({value:grid2048[r][c],from:r*4+c})).filter(tile=>tile.value);
-        const packed=[];
-        for(let i=0;i<tiles.length;i++){
-          if(tiles[i+1]&&tiles[i].value===tiles[i+1].value){
-            const merged={value:tiles[i].value*2,from:[tiles[i].from,tiles[i+1].from]};
-            packed.push(merged);gained+=merged.value;i++;
-          }else packed.push(tiles[i]);
-        }
-        packed.forEach((tile,index)=>{
-          const [r,c]=coords[index],to=r*4+c;
-          next[r][c]=tile.value;
-          (Array.isArray(tile.from)?tile.from:[tile.from]).forEach(from=>moves.push({from,to}));
-        });
-      }
-      if(JSON.stringify(next)===before)return;
-      grid2048=next;score2048+=gained;addTile2048();
-      best2048=Math.max(best2048,score2048);try{localStorage.setItem("pink_2048_best",String(best2048));}catch(e){}
-      if(!won2048&&grid2048.some(row=>row.includes(2048))){won2048=true;$("message2048").textContent="you made 2048! incredible — keep going ♡";}
-      else if(!canMove2048()){gameOver2048=true;$("message2048").textContent="no more moves — your score is safe. start a new game? ♡";}
-      else if(!won2048)$("message2048").textContent=gained?"nice merge! +"+gained+" points ♡":"keep going ♡";
-      draw2048();
-      glide2048Tiles(previousTiles,moves);
-    }
-    document.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)&&state.view==="2048"){e.preventDefault();move2048(({ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"})[e.key]);}});
-    board2048.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;touch2048={x:e.clientX,y:e.clientY,id:e.pointerId};try{board2048.setPointerCapture(e.pointerId);}catch(err){}});
-    board2048.addEventListener("pointerup",e=>{if(!touch2048||e.pointerId!==touch2048.id)return;const dx=e.clientX-touch2048.x,dy=e.clientY-touch2048.y;touch2048=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;move2048(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));});
-    board2048.addEventListener("pointercancel",()=>{touch2048=null;});
-    document.querySelectorAll("[data-move]").forEach(button=>button.addEventListener("click",()=>move2048(button.dataset.move)));
-    $("restart2048").addEventListener("click",start2048);start2048();
 
     updateTimeTogether(); 
     setInterval(updateTimeTogether, 1000);
