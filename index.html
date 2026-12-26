@@ -441,6 +441,29 @@
     @media(prefers-reduced-motion:reduce){.doodle-overlay,.doodle-controls button{transition:none}}
 
 .game-shell{border:1px solid rgba(255,255,255,.78);border-radius:28px;padding:clamp(14px,3vw,24px);background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,226,238,.48));backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);box-shadow:0 18px 55px rgba(173,105,139,.13),inset 0 1px 0 rgba(255,255,255,.9)}.game-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.game-stats{display:flex;gap:9px}.game-stat{min-width:76px;padding:10px 13px;text-align:center;border:1px solid rgba(255,255,255,.85);border-radius:16px;background:rgba(255,255,255,.48)}.game-stat strong{display:block;font-size:21px;color:#bd6689}.game-stat span{font-size:10px;color:#9b7c8b;text-transform:uppercase;letter-spacing:1px}.glass-board{touch-action:none;width:min(100%,430px);margin:20px auto 14px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:9px;border-radius:22px;background:rgba(204,143,170,.16);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 3px 12px rgba(143,91,119,.08),0 12px 30px rgba(170,105,137,.1)}.glass-cell{aspect-ratio:1;border-radius:7px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.72);box-shadow:inset 0 1px 1px rgba(255,255,255,.8)}.glass-cell.filled{background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(255,157,194,.82) 48%,rgba(218,117,160,.82));border:1px solid rgba(255,255,255,.96);box-shadow:inset 0 2px 4px rgba(255,255,255,.95),inset 0 -3px 5px rgba(164,74,116,.12),0 2px 5px rgba(181,98,139,.16)}.piece-tray{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:430px;margin:14px auto}.piece-choice{min-height:94px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.48);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);display:grid;place-items:center;padding:10px}.piece-choice.selected{background:rgba(255,205,224,.72);outline:2px solid rgba(220,126,164,.55);transform:translateY(-3px)}.piece-shape{display:grid;gap:4px}.piece-dot{width:17px;height:17px;border-radius:5px;background:linear-gradient(145deg,#fff,#f4a9c6 65%,#d978a0);border:1px solid white;box-shadow:inset 0 1px 2px white,0 2px 4px rgba(171,89,128,.13)}.piece-choice{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.piece-choice:active{cursor:grabbing}.glass-cell.clearing{animation:blockPop .38s ease both;z-index:2;position:relative}.glass-cell.clearing:after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:clamp(10px,3vw,22px);text-shadow:0 0 9px #fff,0 0 16px #f58bb8;animation:sparkleOut .38s ease both;pointer-events:none}.drag-ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.9;filter:drop-shadow(0 8px 14px rgba(191,102,145,.3));transform:translate(-50%,-50%)}.glass-cell.drop-target{outline:2px solid #ec8fb4;background:rgba(255,187,213,.6)}.game-help{text-align:center;color:#967b89;font-size:12px;line-height:1.6}.game-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}@keyframes blockPop{0%{transform:scale(1);opacity:1;filter:brightness(1)}45%{transform:scale(1.22);opacity:.95;filter:brightness(1.8)}100%{transform:scale(.2) rotate(18deg);opacity:0;filter:brightness(2)}}@keyframes sparkleOut{0%{transform:scale(.3) rotate(0);opacity:0}35%{transform:scale(1.2) rotate(45deg);opacity:1}100%{transform:scale(1.8) rotate(90deg);opacity:0}}@media(max-width:420px){.glass-board{gap:4px;padding:7px}.piece-dot{width:14px;height:14px}.piece-choice{min-height:82px}}
+
+    .story-library-card{background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(225,219,255,.72))}
+    .story-page{max-width:850px;margin:0 auto}
+    .story-hero{position:relative;overflow:hidden;min-height:210px;padding:26px;border-radius:26px;background:radial-gradient(ellipse at 80% 15%,rgba(210,190,255,.38),transparent 38%),linear-gradient(135deg,#29233f,#514568 58%,#8b718e);color:#fff;box-shadow:0 18px 42px rgba(47,35,65,.2)}
+    .story-hero:after{content:"✦     ·       ✧          ·       ✦";position:absolute;right:18px;top:24px;color:#f7e7ff;letter-spacing:12px;opacity:.7}
+    .story-kicker{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:#e9d6ff;font-weight:800}
+    .story-hero h2{font-family:Georgia,serif;font-size:clamp(27px,6vw,42px);line-height:1.08;max-width:520px;margin:14px 0 9px}
+    .story-hero p{color:#e8dff0;max-width:530px;line-height:1.6;font-size:13px}
+    .story-panel{margin-top:15px;padding:20px;border:1px solid rgba(255,255,255,.8);border-radius:22px;background:rgba(255,255,255,.66);backdrop-filter:blur(18px);box-shadow:var(--shadow)}
+    .story-meta{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:11px}
+    .story-meter{height:7px;border-radius:99px;background:#eee4ed;overflow:hidden;margin-top:8px}
+    .story-meter span{display:block;height:100%;width:50%;background:linear-gradient(90deg,#c6a6ec,#e9a9c5);border-radius:99px;transition:width .3s}
+    .story-scene{font-family:Georgia,serif;font-size:18px;line-height:1.85;color:#51414f;white-space:pre-line;margin:18px 0}
+    .story-speaker{font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:850;color:#a16b91}
+    .story-dialogue{padding:14px 16px;border-left:3px solid #d7b5e8;background:rgba(245,235,250,.65);border-radius:0 13px 13px 0;font-family:Georgia,serif;line-height:1.7;color:#59465a}
+    .story-choices{display:grid;gap:9px;margin-top:17px}
+    .story-choice{width:100%;padding:14px 16px;text-align:left;border-radius:14px;border:1px solid rgba(188,157,208,.4);background:linear-gradient(120deg,rgba(255,255,255,.9),rgba(246,235,250,.85));color:#59465a;font-weight:700;line-height:1.5;transition:transform .18s,box-shadow .18s,border-color .18s}
+    .story-choice:hover{transform:translateY(-2px);border-color:#c9a4dc;box-shadow:0 8px 22px rgba(120,83,139,.12)}
+    .story-choice small{display:block;color:#9b879c;font-weight:500;margin-top:3px}
+    .story-bottom{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:17px}
+    .story-ending{padding:18px;border-radius:16px;background:linear-gradient(135deg,#f5e8fa,#fff0f3);border:1px solid #fff}
+    @media(max-width:600px){.story-hero{padding:21px;min-height:190px}.story-panel{padding:16px}.story-scene{font-size:16px;line-height:1.75}.story-hero:after{letter-spacing:5px;right:8px}}
+
   </style>
 
 <link rel="icon" type="image/svg+xml" href="./axolotl-icon.svg">
@@ -609,6 +632,7 @@
           <div class="game-library">
             <button class="game-library-card" data-view="block"><span class="game-library-icon">🧩</span><strong>block bloom</strong><small>fit the pink pieces · personal best</small></button>
             <button class="game-library-card" data-view="doodle"><span class="game-library-icon">🌸</span><strong>pink hop</strong><small>bounce through the clouds · endless jumper</small></button>
+            <button class="game-library-card story-library-card" data-view="story"><span class="game-library-icon">📜</span><strong>in learning you, i found myself</strong><small>make choices · shape Nan and Rhy’s journey</small></button>
           </div>
         </div>
         <div id="gamePage" class="hidden">
@@ -640,6 +664,24 @@
             <div class="game-actions"><button class="btn btn-light btn-small" id="doodleRestart">↻ restart</button></div>
           </section>
         </div>
+
+        <div id="storyPage" class="hidden story-page">
+          <div class="section-head"><div><h2>the storybook ♡</h2><p>your choices leave a mark on this tale.</p></div><button class="btn btn-light btn-small" data-view="games">← all games</button></div>
+          <section class="story-hero"><span class="story-kicker">A CHOICE-DRIVEN FANTASY</span><h2>In Learning You,<br> I Found Myself</h2><p>Whispershade Woods · Solisrae Kingdom<br>A playable preview inspired by Chapter 1.</p></section>
+          <section class="story-panel">
+            <div class="story-meta"><span id="storyChapter">PROLOGUE · THE WOODS</span><span id="storyStep">CHOICE 1 OF 3</span></div>
+            <div class="story-meter"><span id="storyProgress"></span></div>
+            <div id="storyContent">
+              <div class="story-scene">The forest breathed beneath a canopy of emerald leaves. Rhy knelt among the wildflowers while Ivan inspected a blossom with theatrical suspicion. Then a guttural screech tore through the quiet.</div>
+              <div class="story-dialogue">“Rhy, behind me!” Ivan cried.</div>
+            </div>
+            <div id="storyChoices" class="story-choices">
+              <button class="story-choice" data-story-start="1">Begin the story <small>Step into Whispershade Woods.</small></button>
+            </div>
+            <div class="story-bottom"><span id="storyStats" class="subtitle">Trust 0 · Courage 0</span><button class="btn btn-light btn-small" id="storyRestart">↻ restart preview</button></div>
+          </section>
+        </div>
+
         <div id="game2048Page" class="hidden">
           <div class="section-head"><div><h2>2048 ♡</h2><p>slide matching tiles together and reach 2048.</p></div><button class="bttatus" aria-live="polite"></div>
 
@@ -823,13 +865,14 @@
     }
 
     function updatePageVisibility() {
-      const gameViews = ["games", "block", "doodle", "2048"];
+      const gameViews = ["games", "block", "doodle", "2048", "story"];
       $("notesPage").classList.toggle("hidden", state.view === "books" || gameViews.includes(state.view));
       $("booksPage").classList.toggle("hidden", state.view !== "books");
       $("gamesPage").classList.toggle("hidden", state.view !== "games");
       $("gamePage").classList.toggle("hidden", state.view !== "block");
       $("doodlePage").classList.toggle("hidden", state.view !== "doodle");
       $("game2048Page").classList.toggle("hidden", state.view !== "2048");
+      $("storyPage").classList.toggle("hidden", state.view !== "story");
       if (state.view === "doodle") resizeDoodleCanvas();
       if (state.view === "books") {
         $("newBookButton").classList.toggle("hidden", !canEdit());
@@ -1619,6 +1662,87 @@
         if(["ArrowRight","d","D"].includes(e.key)&&direction>0)direction=0;
       });
       resizeDoodleCanvas();drawDoodle();
+    })();
+
+
+    // Choice-driven story preview. Choices alter the route and the ending.
+    (() => {
+      const $s = id => document.getElementById(id);
+      let step = -1, trust = 0, courage = 0, route = [];
+      const scenes = [
+        {
+          chapter:"PROLOGUE · THE WOODS",
+          text:"The forest breathed beneath a canopy of emerald leaves. Rhy knelt among the wildflowers while Ivan inspected a blossom with theatrical suspicion. Then a guttural screech tore through the quiet. A goblin burst from the undergrowth, its blade aimed straight at them.",
+          speaker:"IVAN",
+          line:"“Rhy, get back!”",
+          choices:[
+            {label:"Rush forward to protect Rhy and Ivan",hint:"Courage +2 · Trust +1",c:2,t:1,next:1},
+            {label:"Call for help and look for higher ground",hint:"Courage +1 · A careful approach",c:1,t:0,next:1}
+          ]
+        },
+        {
+          chapter:"CHAPTER I · A KNIGHT’S DUTY",
+          text:"A flash of polished steel cuts through the chaos. Nan drops from the ridge, his broadsword catching the goblin’s strike. Romel moves from the shadows to block its escape. The creature stumbles — but the forest is not safe yet.",
+          speaker:"NAN",
+          line:"“Stay behind us. This is not a place for untrained hands.”",
+          choices:[
+            {label:"Trust Nan and let the knights handle it",hint:"Trust +2 · Respect their skill",c:0,t:2,next:2},
+            {label:"Help Ivan guide the villagers to safety",hint:"Courage +1 · Trust +1",c:1,t:1,next:2}
+          ]
+        },
+        {
+          chapter:"CHAPTER I · LETTERS NEVER SENT",
+          text:"Weeks pass. The danger fades, but the memory of that day remains. Nan begins sending letters from the capital. His words are unexpectedly witty; Rhy finds herself waiting for every royal courier. Then, without warning, the letters stop.",
+          speaker:"RHY",
+          line:"“Did I do something wrong… or is he in danger?”",
+          choices:[
+            {label:"Write Nan one honest, heartfelt letter",hint:"Trust +2 · Choose honesty",c:0,t:2,next:3},
+            {label:"Ask the royal couriers what happened",hint:"Courage +1 · Seek the truth",c:1,t:0,next:3}
+          ]
+        }
+      ];
+      function render(){
+        const content=$s("storyContent"),choices=$s("storyChoices");
+        if(step<0){
+          $s("storyChapter").textContent="PROLOGUE · THE WOODS";
+          $s("storyStep").textContent="READY";
+          $s("storyProgress").style.width="0%";
+          content.innerHTML='<div class="story-scene">The forest breathed beneath a canopy of emerald leaves. Rhy knelt among the wildflowers while Ivan inspected a blossom with theatrical suspicion. Then a guttural screech tore through the quiet. A goblin burst from the undergrowth, its blade aimed straight at them.</div><div class="story-speaker">IVAN</div><div class="story-dialogue">“Rhy, get back!”</div>';
+          choices.innerHTML='<button class="story-choice" id="storyBegin">Begin the story <small>Step into Whispershade Woods.</small></button>';
+        }else if(step<scenes.length){
+          const scene=scenes[step];
+          $s("storyChapter").textContent=scene.chapter;
+          $s("storyStep").textContent="CHOICE "+(step+1)+" OF 3";
+          $s("storyProgress").style.width=((step+1)/3*100)+"%";
+          content.innerHTML='<div class="story-scene">'+scene.text+'</div><div class="story-speaker">'+scene.speaker+'</div><div class="story-dialogue">'+scene.line+'</div>';
+          choices.innerHTML="";
+          scene.choices.forEach((choice,index)=>{
+            const button=document.createElement("button");
+            button.className="story-choice";
+            button.innerHTML=choice.label+'<small>'+choice.hint+'</small>';
+            button.addEventListener("click",()=>choose(index));
+            choices.appendChild(button);
+          });
+        }else{
+          const ending=trust>=4?"A PROMISE IN INK":courage>=3?"THE BRAVEHEART’S PATH":"A QUIET, UNBROKEN THREAD";
+          const description=trust>=4?"Your honesty builds a rare bond. When Nan’s letters stop, Rhy refuses to believe she has been forgotten — she knows something is wrong.":"Your choices shape a different beginning. Rhy’s resolve grows, and the search for the truth will take her far beyond the valley.";
+          $s("storyChapter").textContent="PREVIEW COMPLETE";
+          $s("storyStep").textContent="YOUR ROUTE";
+          $s("storyProgress").style.width="100%";
+          content.innerHTML='<div class="story-ending"><div class="story-kicker">ENDING UNLOCKED</div><h2 style="font-family:Georgia,serif;margin:10px 0">'+ending+'</h2><p style="line-height:1.7">'+description+'</p><p class="subtitle">Trust '+trust+' · Courage '+courage+'</p><p class="subtitle">Your choices: '+route.join(" → ")+'</p></div><div class="story-scene">The next chapter awaits: the mission that will change Nan’s life, the loss of Romel, and the reunion neither of them expected.</div>';
+          choices.innerHTML='<button class="story-choice" id="storyReplay">Play again <small>Try different choices to discover another route.</small></button>';
+        }
+        $s("storyStats").textContent="Trust "+trust+" · Courage "+courage;
+        const begin=$s("storyBegin");if(begin)begin.addEventListener("click",()=>{step=0;render();});
+        const replay=$s("storyReplay");if(replay)replay.addEventListener("click",reset);
+      }
+      function choose(index){
+        const choice=scenes[step].choices[index];
+        trust+=choice.t;courage+=choice.c;route.push(choice.label);step=choice.next;render();
+      }
+      function reset(){step=-1;trust=0;courage=0;route=[];render();}
+      $s("storyRestart").addEventListener("click",reset);
+      render();
     })();
 
   </script>
