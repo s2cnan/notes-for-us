@@ -422,6 +422,24 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; }
     }
+    .doodle-shell{overflow:hidden;background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(255,224,239,.68))}
+    .doodle-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .doodle-top h2{font-size:22px;margin:3px 0 0;letter-spacing:-.7px}
+    .doodle-eyebrow{font-size:9px;letter-spacing:2px;font-weight:900;color:#d77a9e}
+    .doodle-stage{position:relative;width:min(100%,430px);height:clamp(390px,66vh,570px);margin:18px auto 12px;overflow:hidden;border-radius:25px;border:1px solid rgba(255,255,255,.95);background:#fce8f1;box-shadow:inset 0 2px 12px rgba(255,255,255,.9),0 15px 36px rgba(183,105,145,.16);isolation:isolate}
+    #doodleCanvas{display:block;width:100%;height:100%;touch-action:none}
+    .doodle-overlay{position:absolute;inset:0;display:grid;place-items:center;padding:22px;background:rgba(255,239,246,.18);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:opacity .25s,visibility .25s}
+    .doodle-overlay.hidden{display:grid!important;opacity:0;visibility:hidden;pointer-events:none}
+    .doodle-start-card{width:min(100%,270px);padding:25px 20px;text-align:center;border:1px solid rgba(255,255,255,.96);border-radius:25px;background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,232,242,.82));box-shadow:0 18px 45px rgba(173,105,139,.2),inset 0 1px 0 #fff}
+    .doodle-start-card h3{margin:6px 0;font-size:21px}.doodle-start-card p{font-size:12px;line-height:1.6;color:#987b8a;margin-bottom:16px}
+    .doodle-flower{font-size:39px;color:#e78caf;filter:drop-shadow(0 5px 8px rgba(213,119,158,.3))}
+    .doodle-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin:12px auto 8px}
+    .doodle-controls button{width:58px;height:49px;border-radius:17px;border:1px solid rgba(255,255,255,.98);color:#a9567b;font-size:25px;font-weight:800;background:linear-gradient(145deg,#fff,#ffd9e9);box-shadow:0 7px 17px rgba(183,105,145,.16),inset 0 2px 0 #fff;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .12s}
+    .doodle-controls button:active{transform:scale(.92) translateY(2px)}
+    .doodle-controls span{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#a88a99;font-weight:800}
+    @media(max-width:420px){.doodle-stage{height:clamp(380px,62vh,520px)}.doodle-top h2{font-size:19px}}
+    @media(prefers-reduced-motion:reduce){.doodle-overlay,.doodle-controls button{transition:none}}
+
 .game-shell{border:1px solid rgba(255,255,255,.78);border-radius:28px;padding:clamp(14px,3vw,24px);background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,226,238,.48));backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);box-shadow:0 18px 55px rgba(173,105,139,.13),inset 0 1px 0 rgba(255,255,255,.9)}.game-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.game-stats{display:flex;gap:9px}.game-stat{min-width:76px;padding:10px 13px;text-align:center;border:1px solid rgba(255,255,255,.85);border-radius:16px;background:rgba(255,255,255,.48)}.game-stat strong{display:block;font-size:21px;color:#bd6689}.game-stat span{font-size:10px;color:#9b7c8b;text-transform:uppercase;letter-spacing:1px}.glass-board{touch-action:none;width:min(100%,430px);margin:20px auto 14px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:9px;border-radius:22px;background:rgba(204,143,170,.16);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 3px 12px rgba(143,91,119,.08),0 12px 30px rgba(170,105,137,.1)}.glass-cell{aspect-ratio:1;border-radius:7px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.72);box-shadow:inset 0 1px 1px rgba(255,255,255,.8)}.glass-cell.filled{background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(255,157,194,.82) 48%,rgba(218,117,160,.82));border:1px solid rgba(255,255,255,.96);box-shadow:inset 0 2px 4px rgba(255,255,255,.95),inset 0 -3px 5px rgba(164,74,116,.12),0 2px 5px rgba(181,98,139,.16)}.piece-tray{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:430px;margin:14px auto}.piece-choice{min-height:94px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.48);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);display:grid;place-items:center;padding:10px}.piece-choice.selected{background:rgba(255,205,224,.72);outline:2px solid rgba(220,126,164,.55);transform:translateY(-3px)}.piece-shape{display:grid;gap:4px}.piece-dot{width:17px;height:17px;border-radius:5px;background:linear-gradient(145deg,#fff,#f4a9c6 65%,#d978a0);border:1px solid white;box-shadow:inset 0 1px 2px white,0 2px 4px rgba(171,89,128,.13)}.piece-choice{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.piece-choice:active{cursor:grabbing}.glass-cell.clearing{animation:blockPop .38s ease both;z-index:2;position:relative}.glass-cell.clearing:after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:clamp(10px,3vw,22px);text-shadow:0 0 9px #fff,0 0 16px #f58bb8;animation:sparkleOut .38s ease both;pointer-events:none}.drag-ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.9;filter:drop-shadow(0 8px 14px rgba(191,102,145,.3));transform:translate(-50%,-50%)}.glass-cell.drop-target{outline:2px solid #ec8fb4;background:rgba(255,187,213,.6)}.game-help{text-align:center;color:#967b89;font-size:12px;line-height:1.6}.game-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}@keyframes blockPop{0%{transform:scale(1);opacity:1;filter:brightness(1)}45%{transform:scale(1.22);opacity:.95;filter:brightness(1.8)}100%{transform:scale(.2) rotate(18deg);opacity:0;filter:brightness(2)}}@keyframes sparkleOut{0%{transform:scale(.3) rotate(0);opacity:0}35%{transform:scale(1.2) rotate(45deg);opacity:1}100%{transform:scale(1.8) rotate(90deg);opacity:0}}@media(max-width:420px){.glass-board{gap:4px;padding:7px}.piece-dot{width:14px;height:14px}.piece-choice{min-height:82px}}
   </style>
 
@@ -590,6 +608,7 @@
           <div class="section-head"><div><h2>our little games ♡</h2><p>pick a game and take a tiny break together.</p></div></div>
           <div class="game-library">
             <button class="game-library-card" data-view="block"><span class="game-library-icon">🧩</span><strong>block bloom</strong><small>fit the pink pieces · personal best</small></button>
+            <button class="game-library-card" data-view="doodle"><span class="game-library-icon">🌸</span><strong>pink hop</strong><small>bounce through the clouds · endless jumper</small></button>
           </div>
         </div>
         <div id="gamePage" class="hidden">
@@ -603,6 +622,22 @@
             <div id="blockTray" class="piece-tray"></div>
             <div class="game-actions"><button class="btn btn-light btn-small" id="blockRestart">↻ new game</button></div>
             
+          </section>
+        </div>
+        <div id="doodlePage" class="hidden">
+          <div class="section-head"><div><h2>pink hop ♡</h2><p>keep bouncing — the higher you go, the prettier the view.</p></div><button class="btn btn-light btn-small" data-view="games">← all games</button></div>
+          <section class="game-shell doodle-shell">
+            <div class="doodle-top">
+              <div><span class="doodle-eyebrow">CLOUD NINE CLUB</span><h2>one more hop?</h2></div>
+              <div class="game-stats"><div class="game-stat"><strong id="doodleScore">0</strong><span>height</span></div><div class="game-stat"><strong id="doodleBest">0</strong><span>best</span></div></div>
+            </div>
+            <div class="doodle-stage">
+              <canvas id="doodleCanvas" aria-label="Pink Hop platform jumping game"></canvas>
+              <div id="doodleOverlay" class="doodle-overlay"><div class="doodle-start-card"><div class="doodle-flower">✿</div><h3>ready to float?</h3><p>land on the glassy clouds and keep climbing.</p><button class="btn btn-primary" id="doodleStart">start hopping ♡</button></div></div>
+            </div>
+            <div class="doodle-controls" aria-label="Movement controls"><button type="button" data-doodle-dir="-1" aria-label="Move left">←</button><span>move</span><button type="button" data-doodle-dir="1" aria-label="Move right">→</button></div>
+            <p class="game-help" id="doodleMessage">Use the arrows or the A / D keys. Your jumper bounces automatically.</p>
+            <div class="game-actions"><button class="btn btn-light btn-small" id="doodleRestart">↻ restart</button></div>
           </section>
         </div>
         <div id="game2048Page" class="hidden">
@@ -738,12 +773,14 @@
     }
 
     function updatePageVisibility() {
-      const gameViews = ["games", "block", "2048"];
+      const gameViews = ["games", "block", "doodle", "2048"];
       $("notesPage").classList.toggle("hidden", state.view === "books" || gameViews.includes(state.view));
       $("booksPage").classList.toggle("hidden", state.view !== "books");
       $("gamesPage").classList.toggle("hidden", state.view !== "games");
       $("gamePage").classList.toggle("hidden", state.view !== "block");
+      $("doodlePage").classList.toggle("hidden", state.view !== "doodle");
       $("game2048Page").classList.toggle("hidden", state.view !== "2048");
+      if (state.view === "doodle") resizeDoodleCanvas();
       if (state.view === "books") {
         $("newBookButton").classList.toggle("hidden", !canEdit());
         renderBooks();
@@ -1385,6 +1422,100 @@
     document.addEventListener("pointerup",endBlockPointer);
     document.addEventListener("pointercancel",e=>{if(blockPointer&&e.pointerId===blockPointer.id){clearBlockDrag();blockPointer=null;blockDragIndex=-1;}});
     blockEl("blockRestart").addEventListener("click",startBlockGame);startBlockGame();
+
+
+    // Pink Hop — lightweight canvas platform jumper with responsive touch controls.
+    (() => {
+      const canvas = $("doodleCanvas"), ctx = canvas.getContext("2d");
+      const stage = canvas.parentElement, overlay = $("doodleOverlay");
+      const scoreEl = $("doodleScore"), bestEl = $("doodleBest");
+      let W=360,H=520,dpr=1,raf=0,last=0,running=false,gameOver=false;
+      let player, platforms, particles, cameraY=0,score=0,best=Number(localStorage.getItem("pink_hop_best")||0),direction=0,elapsed=0;
+      bestEl.textContent=best;
+      const rand=(a,b)=>a+Math.random()*(b-a);
+      function resizeDoodleCanvas(){
+        const rect=stage.getBoundingClientRect(); if(!rect.width||!rect.height)return;
+        W=rect.width;H=rect.height;dpr=Math.min(window.devicePixelRatio||1,2);
+        canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+        if(!running&&!player)drawDoodle();
+      }
+      window.addEventListener("resize",resizeDoodleCanvas,{passive:true});
+      function makePlatform(y,x){
+        const width=rand(58,88);
+        return {x:x??rand(8,Math.max(9,W-width-8)),y,w:width,h:13,phase:rand(0,6.28),type:Math.random()<.13?"cloud":"normal"};
+      }
+      function startDoodle(){
+        cancelAnimationFrame(raf);resizeDoodleCanvas();
+        score=0;cameraY=0;elapsed=0;gameOver=false;direction=0;
+        player={x:W/2,y:H-105,vx:0,vy:-8.7,r:17};
+        platforms=[makePlatform(H-55,W/2-39)];
+        for(let i=1;i<10;i++)platforms.push(makePlatform(H-55-i*66));
+        particles=[];running=true;overlay.classList.add("hidden");scoreEl.textContent="0";
+        last=performance.now();raf=requestAnimationFrame(loopDoodle);
+      }
+      function rounded(x,y,w,h,r){
+        ctx.beginPath();ctx.roundRect(x,y,w,h,r);
+      }
+      function drawDoodle(){
+        ctx.clearRect(0,0,W,H);
+        const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#fff5fa");bg.addColorStop(.55,"#f9e5f0");bg.addColorStop(1,"#f4e7f8");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+        for(let i=0;i<16;i++){
+          const x=(i*97+23)%W,y=((i*137+37+cameraY*.22)%(H+30))-15;
+          ctx.globalAlpha=.24+.18*Math.sin(elapsed*.7+i);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x,y,1.5+(i%3),0,Math.PI*2);ctx.fill();
+        }ctx.globalAlpha=1;
+        // distant soft cloud puffs
+        for(let i=0;i<5;i++){const x=(i*103+((cameraY*.12)%110))%(W+100)-35,y=70+i*103;ctx.fillStyle="rgba(255,255,255,.32)";ctx.beginPath();ctx.ellipse(x,y,35,10,0,0,Math.PI*2);ctx.fill();}
+        platforms.forEach(p=>{
+          const y=p.y-cameraY;if(y<-30||y>H+20)return;
+          ctx.save();ctx.shadowColor="rgba(190,105,146,.22)";ctx.shadowBlur=12;ctx.shadowOffsetY=5;
+          const g=ctx.createLinearGradient(p.x,y,p.x,y+p.h);g.addColorStop(0,"rgba(255,255,255,.98)");g.addColorStop(.42,p.type==="cloud"?"#f8cce0":"#f6c5dc");g.addColorStop(1,p.type==="cloud"?"#d9a8d0":"#d98daf");
+          rounded(p.x,y,p.w,p.h,8);ctx.fillStyle=g;ctx.fill();ctx.shadowColor="transparent";ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=1.5;ctx.stroke();
+          ctx.fillStyle="rgba(255,255,255,.68)";rounded(p.x+7,y+2,p.w-14,3,3);ctx.fill();ctx.restore();
+          if(p.type==="cloud"){ctx.fillStyle="rgba(255,255,255,.8)";ctx.font="10px sans-serif";ctx.fillText("✦",p.x+p.w/2-3,y-3);}
+        });
+        if(player){
+          const x=player.x,y=player.y-cameraY;
+          ctx.save();ctx.translate(x,y);ctx.rotate(Math.max(-.22,Math.min(.22,player.vx*.025)));
+          ctx.shadowColor="rgba(207,105,151,.3)";ctx.shadowBlur=17;ctx.shadowOffsetY=7;
+          const body=ctx.createRadialGradient(-7,-9,2,0,0,23);body.addColorStop(0,"#fff");body.addColorStop(.38,"#ffd9e8");body.addColorStop(1,"#e987b1");
+          ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(0,0,17,19,0,0,Math.PI*2);ctx.fill();
+          ctx.shadowColor="transparent";ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=2;ctx.stroke();
+          ctx.fillStyle="#75485f";ctx.beginPath();ctx.arc(-6,-2,1.8,0,Math.PI*2);ctx.arc(6,-2,1.8,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle="rgba(226,116,158,.55)";ctx.beginPath();ctx.ellipse(-10,5,3,2,0,0,Math.PI*2);ctx.ellipse(10,5,3,2,0,0,Math.PI*2);ctx.fill();
+          ctx.strokeStyle="#a85e7e";ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,4,3,0,Math.PI);ctx.stroke();
+          ctx.restore();
+        }
+        particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y-cameraY,p.size,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
+      }
+      function burst(x,y){for(let i=0;i<9;i++)particles.push({x:x+rand(-8,8),y:y+rand(-5,5),vx:rand(-2.5,2.5),vy:rand(-3,1),life:1,size:rand(2,4),color:Math.random()>.5?"#fff":"#f19abd"});}
+      function endDoodle(){running=false;gameOver=true;best=Math.max(best,score);localStorage.setItem("pink_hop_best",String(best));bestEl.textContent=best;overlay.innerHTML='<div class="doodle-start-card"><div class="doodle-flower">♡</div><h3>soft landing!</h3><p>You reached <strong>'+score+'</strong> points. One more try?</p><button class="btn btn-primary" id="doodleAgain">hop again ♡</button></div>';overlay.classList.remove("hidden");$("doodleAgain").addEventListener("click",startDoodle);}
+      function loopDoodle(now){
+        if(!running)return;const dt=Math.min((now-last)/16.67,2);last=now;elapsed+=dt/60;
+        player.vx+=(direction*0.72-player.vx*.14)*dt;player.x+=player.vx*dt;player.y+=player.vy*dt;player.vy+=.32*dt;
+        if(player.x<-player.r)player.x=W+player.r;if(player.x>W+player.r)player.x=-player.r;
+        if(player.vy>0){for(const p of platforms){const py=p.y-cameraY;if(player.x+9>p.x&&player.x-9<p.x+p.w&&player.y+player.r>=p.y&&player.y+player.r<=p.y+17&&player.vy>0){player.vy=-9.1;burst(player.x,player.y+player.r);break;}}}
+        const target=player.y-H*.43;if(target<cameraY)cameraY+=(target-cameraY)*.12;
+        score=Math.max(score,Math.floor(Math.max(0,-cameraY)/9));scoreEl.textContent=score;
+        const highest=Math.min(...platforms.map(p=>p.y));
+        while(highest-cameraY> -80 && platforms.length<14)platforms.push(makePlatform(Math.min(...platforms.map(p=>p.y))-rand(55,78)));
+        platforms=platforms.filter(p=>p.y-cameraY<H+40);
+        particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.08*dt;p.life-=.035*dt;});particles=particles.filter(p=>p.life>0);
+        drawDoodle();
+        if(player.y-cameraY>H+35){endDoodle();return;}
+        raf=requestAnimationFrame(loopDoodle);
+      }
+      $("doodleStart").addEventListener("click",startDoodle);$("doodleRestart").addEventListener("click",startDoodle);
+      document.querySelectorAll("[data-doodle-dir]").forEach(btn=>{
+        const set=()=>{direction=Number(btn.dataset.doodleDir);};
+        const clear=()=>{if(direction===Number(btn.dataset.doodleDir))direction=0;};
+        btn.addEventListener("pointerdown",e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);set();});
+        ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>btn.addEventListener(ev,clear));
+      });
+      window.addEventListener("keydown",e=>{if(["ArrowLeft","a","A"].includes(e.key)){direction=-1;e.preventDefault();}if(["ArrowRight","d","D"].includes(e.key)){direction=1;e.preventDefault();}});
+      window.addEventListener("keyup",e=>{if(["ArrowLeft","a","A"].includes(e.key)&&direction<0)direction=0;if(["ArrowRight","d","D"].includes(e.key)&&direction>0)direction=0;});
+      resizeDoodleCanvas();drawDoodle();
+    })();
 
     updateTimeTogether(); 
     setInterval(updateTimeTogether, 1000);
