@@ -670,6 +670,32 @@
     })();
   </script>
 
+  <script>
+    // Independent relationship timer: does not depend on Firebase or module startup.
+    (() => {
+      const start = new Date(2025, 4, 19, 0, 0, 0).getTime();
+      const update = () => {
+        const elapsed = Math.max(0, Date.now() - start);
+        const total = Math.floor(elapsed / 1000);
+        const values = {
+          days: Math.floor(total / 86400).toLocaleString(),
+          hours: String(Math.floor((total % 86400) / 3600)).padStart(2, "0"),
+          minutes: String(Math.floor((total % 3600) / 60)).padStart(2, "0"),
+          seconds: String(total % 60).padStart(2, "0")
+        };
+        for (const [id, value] of Object.entries(values)) {
+          const element = document.getElementById(id);
+          if (element) element.textContent = value;
+        }
+      };
+      update();
+      window.setInterval(update, 1000);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) update();
+      });
+    })();
+  </script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
@@ -697,8 +723,6 @@
       })
       .catch(error => console.warn("Analytics unavailable:", error));
 
-    // Relationship start date: May 19, 2025 (local time).
-    const RELATIONSHIP_START = new Date(2025, 4, 19, 0, 0, 0);
 
     const DEMO_USERS = {
       ronan: "Admin123",
@@ -1597,8 +1621,6 @@
       resizeDoodleCanvas();drawDoodle();
     })();
 
-    updateTimeTogether(); 
-    setInterval(updateTimeTogether, 1000);
   </script>
 </body>
 </html>
