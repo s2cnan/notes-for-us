@@ -463,6 +463,14 @@
     .story-bottom{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:17px}
     .story-ending{padding:18px;border-radius:16px;background:linear-gradient(135deg,#f5e8fa,#fff0f3);border:1px solid #fff}
     @media(max-width:600px){.story-hero{padding:21px;min-height:190px}.story-panel{padding:16px}.story-scene{font-size:16px;line-height:1.75}.story-hero:after{letter-spacing:5px;right:8px}}
+    .story-art-wrap{position:relative;overflow:hidden;margin:15px 0 17px;border-radius:18px;height:clamp(180px,38vw,300px);background:#28243a;box-shadow:0 12px 28px rgba(55,38,70,.16)}
+    .story-art{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.82);transition:opacity .35s,transform 1.2s}
+    .story-art-wrap:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(20,16,31,.62));pointer-events:none}
+    .story-art-caption{position:absolute;z-index:1;left:15px;bottom:13px;color:#fff;font:italic 13px Georgia,serif;text-shadow:0 2px 8px #171321}
+    .story-audio-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+    .story-audio-btn{border:1px solid rgba(188,157,208,.4);border-radius:99px;padding:9px 13px;background:rgba(248,239,252,.8);color:#6c526f;font-size:12px;font-weight:750}
+    .story-audio-btn[aria-pressed="true"]{background:#e9d9f2;border-color:#c4a3d7}
+    @media(max-width:600px){.story-art-wrap{height:205px}.story-audio-btn{flex:1}}
 
   </style>
 
@@ -671,6 +679,11 @@
           <section class="story-panel">
             <div class="story-meta"><span id="storyChapter">PROLOGUE · THE WOODS</span><span id="storyStep">CHOICE 1 OF 3</span></div>
             <div class="story-meter"><span id="storyProgress"></span></div>
+            <div class="story-audio-bar">
+              <button type="button" class="story-audio-btn" id="storyMusic" aria-pressed="false">♫ Play ambience</button>
+              <button type="button" class="story-audio-btn" id="storySfx" aria-pressed="true">♪ Sound effects on</button>
+            </div>
+            <div class="story-art-wrap"><img id="storyArt" class="story-art" src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1400&q=85" alt="Misty forest of Whispershade Woods"><span id="storyArtCaption" class="story-art-caption">Whispershade Woods · where the tale begins</span></div>
             <div id="storyContent">
               <div class="story-scene">The forest breathed beneath a canopy of emerald leaves. Rhy knelt among the wildflowers while Ivan inspected a blossom with theatrical suspicion. Then a guttural screech tore through the quiet.</div>
               <div class="story-dialogue">“Rhy, behind me!” Ivan cried.</div>
@@ -1665,6 +1678,24 @@
     })();
 
 
+    // Original procedural ambience and story sound effects (no audio files required).
+    (() => {
+      let audioCtx=null,musicOn=false,sfxOn=true,musicTimer=null,stepNote=0;
+      const musicBtn=document.getElementById("storyMusic"),sfxBtn=document.getElementById("storySfx");
+      function audio(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;audioCtx=new AC();}if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx;}
+      function tone(freq,duration=0.35,type="sine",volume=0.035,when=0){
+        const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;
+        o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+        o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+duration+.03);
+      }
+      function sound(kind){if(!sfxOn)return;audio();if(kind==="choice"){tone(520,.12,"sine",.035);tone(780,.2,"sine",.025,.08);}else if(kind==="begin"){tone(392,.35,"sine",.04);tone(523,.45,"sine",.035,.16);tone(659,.65,"sine",.025,.32);}else if(kind==="ending"){tone(523,.5,"sine",.035);tone(659,.6,"sine",.03,.18);tone(784,.9,"sine",.025,.36);}}
+      function musicLoop(){if(!musicOn)return;const notes=[130.81,164.81,196,246.94,196,164.81,146.83,174.61];const n=notes[stepNote++%notes.length];tone(n,2.7,"sine",.018);tone(n*2,2.2,"triangle",.006,.15);musicTimer=setTimeout(musicLoop,1900);}
+      function toggleMusic(){musicOn=!musicOn;if(musicOn){audio();musicLoop();}else clearTimeout(musicTimer);musicBtn.setAttribute("aria-pressed",String(musicOn));musicBtn.textContent=musicOn?"♫ Ambience playing":"♫ Play ambience";}
+      musicBtn.addEventListener("click",toggleMusic);
+      sfxBtn.addEventListener("click",()=>{sfxOn=!sfxOn;sfxBtn.setAttribute("aria-pressed",String(sfxOn));sfxBtn.textContent=sfxOn?"♪ Sound effects on":"♪ Sound effects off";if(sfxOn)sound("choice");});
+      window.storySound=sound;
+    })();
+
     // Choice-driven story preview. Choices alter the route and the ending.
     (() => {
       const $s = id => document.getElementById(id);
@@ -1703,6 +1734,14 @@
       ];
       function render(){
         const content=$s("storyContent"),choices=$s("storyChoices");
+        const art=$s("storyArt"),caption=$s("storyArtCaption");
+        const artScenes=[
+          ["https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1400&q=85","Whispershade Woods · where the tale begins"],
+          ["https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1400&q=85","A knight's duty · steel among the trees"],
+          ["https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1400&q=85","Letters never sent · words kept close"]
+        ];
+        const artIndex=Math.max(0,Math.min(step,2));art.src=step>=3?"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1400&q=85":artScenes[artIndex][0];
+        caption.textContent=step>=3?"The journey continues · beyond the first chapter":artScenes[artIndex][1];
         if(step<0){
           $s("storyChapter").textContent="PROLOGUE · THE WOODS";
           $s("storyStep").textContent="READY";
@@ -1726,6 +1765,7 @@
         }else{
           const ending=trust>=4?"A PROMISE IN INK":courage>=3?"THE BRAVEHEART’S PATH":"A QUIET, UNBROKEN THREAD";
           const description=trust>=4?"Your honesty builds a rare bond. When Nan’s letters stop, Rhy refuses to believe she has been forgotten — she knows something is wrong.":"Your choices shape a different beginning. Rhy’s resolve grows, and the search for the truth will take her far beyond the valley.";
+          if(window.storySound)window.storySound("ending");
           $s("storyChapter").textContent="PREVIEW COMPLETE";
           $s("storyStep").textContent="YOUR ROUTE";
           $s("storyProgress").style.width="100%";
@@ -1733,10 +1773,11 @@
           choices.innerHTML='<button class="story-choice" id="storyReplay">Play again <small>Try different choices to discover another route.</small></button>';
         }
         $s("storyStats").textContent="Trust "+trust+" · Courage "+courage;
-        const begin=$s("storyBegin");if(begin)begin.addEventListener("click",()=>{step=0;render();});
+        const begin=$s("storyBegin");if(begin)begin.addEventListener("click",()=>{if(window.storySound)window.storySound("begin");step=0;render();});
         const replay=$s("storyReplay");if(replay)replay.addEventListener("click",reset);
       }
       function choose(index){
+        if(window.storySound)window.storySound("choice");
         const choice=scenes[step].choices[index];
         trust+=choice.t;courage+=choice.c;route.push(choice.label);step=choice.next;render();
       }
